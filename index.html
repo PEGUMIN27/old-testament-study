@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旧約聖書マスター聖句</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Serif JP & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif JP"', 'serif'],
+                        sans: ['"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#080c16',
+                        slateDeep: '#0f172a',
+                        slateCard: '#152038',
+                        gold: {
+                            light: '#f5e6b8',
+                            DEFAULT: '#d4af37',
+                            dark: '#9e7e1b',
+                        },
+                        ivory: '#f8f5ec'
+                    },
+                    boxShadow: {
+                        'gold-subtle': '0 0 20px rgba(212, 175, 55, 0.15)',
+                        'gold-active': '0 0 25px rgba(212, 175, 55, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --accent-gold: #d4af37;
+            --accent-gold-light: #f5e6b8;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 0%, #16223f 0%, #0a101f 55%, #060912 100%);
+            min-height: 100vh;
+            color: #f8f5ec;
+            overflow-x: hidden;
+        }
+
+        /* 背景の繊細な幾何学グリッドと光の演出 */
+        .bg-grid-pattern {
+            background-image: 
+                linear-gradient(to right, rgba(212, 175, 55, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(212, 175, 55, 0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+
+        /* タイルのガラスモーフィズム＆ホバー効果 */
+        .mastery-tile {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.28s ease,
+                        background-color 0.28s ease,
+                        box-shadow 0.28s ease;
+        }
+
+        .mastery-tile:hover {
+            transform: translateY(-3px);
+            border-color: rgba(212, 175, 55, 0.75);
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65), 0 0 16px rgba(212, 175, 55, 0.2);
+        }
+
+        .mastery-tile:active {
+            transform: scale(0.985);
+        }
+
+        /* モーダルのトランジション */
+        .modal-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-dialog {
+            transform: translateY(16px) scale(0.96);
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+        }
+
+        .modal-overlay.is-open .modal-dialog {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        /* SVGアイコン用ストロークアニメーション */
+        .symbol-svg svg {
+            width: 100%;
+            height: 100%;
+            stroke: var(--accent-gold);
+            stroke-width: 1.5;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #080c16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #243354;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased bg-grid-pattern selection:bg-gold selection:text-obsidian">
+
+    <!-- メインラッパー -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+        <!-- ヘッダー（タイトルのみ・サブタイトルなし） -->
+        <header class="text-center mb-8 sm:mb-10">
+            <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-light via-gold to-gold-light py-1">
+                旧約聖書マスター聖句
+            </h1>
+            <div class="w-24 h-0.5 bg-gradient-to-r from-transparent via-gold/80 to-transparent mx-auto mt-3.5"></div>
+        </header>
+
+        <!-- コントロールバー：進捗・フィルター・リセット -->
+        <section aria-label="学習進捗と操作" class="bg-slateDeep/80 backdrop-blur-md border border-gold/25 rounded-2xl p-4 sm:px-6 sm:py-4 mb-6 sm:mb-8 shadow-lg flex flex-col md:flex-row items-center justify-between gap-4">
+            
+            <!-- 進捗インジケーター -->
+            <div class="flex items-center gap-3.5 w-full md:w-auto justify-center md:justify-start">
+                <div class="flex items-center gap-2 text-sm text-ivory/90">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gold/15 text-gold border border-gold/30">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </span>
+                    <span class="font-medium">暗記済み:</span>
+                    <span id="progress-count" class="font-serif text-lg font-bold text-gold">0 / 25</span>
+                </div>
+                <div class="w-32 sm:w-40 h-2 bg-obsidian rounded-full overflow-hidden border border-white/10">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-gold-dark via-gold to-gold-light transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- フィルター＆リセットボタン -->
+            <div class="flex flex-wrap items-center justify-center gap-2 w-full md:w-auto">
+                <!-- フィルタータブ -->
+                <div class="inline-flex rounded-xl bg-obsidian/90 p-1 border border-white/10" role="group" aria-label="表示フィルター">
+                    <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer bg-gold text-obsidian font-bold">
+                        すべて
+                    </button>
+                    <button type="button" data-filter="unmemorized" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer text-ivory/75 hover:text-white">
+                        未暗記
+                    </button>
+                    <button type="button" data-filter="memorized" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer text-ivory/75 hover:text-white">
+                        暗記済み
+                    </button>
+                </div>
+
+                <!-- リセットボタン（2段階確認UI） -->
+                <div class="relative">
+                    <button type="button" id="btn-reset-trigger" class="px-3.5 py-2 rounded-xl bg-obsidian/90 hover:bg-red-950/50 text-ivory/70 hover:text-red-200 border border-white/10 hover:border-red-500/40 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>リセット</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 25個のマスター聖句 5×5グリッド -->
+        <main>
+            <div id="tiles-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+                <!-- JSで25枚のタイルを動的生成 -->
+            </div>
+
+            <!-- フィルター結果が0件のときのメッセージ -->
+            <div id="empty-state" class="hidden text-center py-16 bg-slateDeep/40 rounded-2xl border border-white/5">
+                <p id="empty-state-text" class="text-ivory/60 font-serif text-base"></p>
+            </div>
+        </main>
+
+        <!-- フッター -->
+        <footer class="mt-12 text-center text-xs text-ivory/40">
+            <p class="font-serif">末日聖徒イエス・キリスト教会 聖典（旧約聖書・高価な真珠）準拠</p>
+        </footer>
+    </div>
+
+    <!-- 詳細・学習モーダル -->
+    <div id="detail-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="modal-dialog relative w-full max-w-2xl max-h-[92vh] flex flex-col bg-slateDeep text-ivory rounded-2xl border border-gold/45 shadow-2xl overflow-hidden">
+            
+            <!-- モーダルヘッダー -->
+            <div class="bg-gradient-to-r from-obsidian via-slateCard to-obsidian px-5 sm:px-7 py-4 sm:py-5 border-b border-gold/30 flex items-center justify-between gap-4 shrink-0">
+                <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                    <!-- 象徴SVGイラスト（視覚的記憶の手がかり） -->
+                    <div id="modal-symbol" class="symbol-svg w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gold/10 border border-gold/35 p-2.5 shrink-0 flex items-center justify-center shadow-gold-subtle">
+                        <!-- SVG挿入 -->
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span id="modal-number" class="text-xs font-mono font-bold text-gold tracking-widest">NO.01</span>
+                            <span class="text-ivory/30">|</span>
+                            <span id="modal-keyword" class="text-xs text-gold-light/90 truncate">神の業と栄光</span>
+                        </div>
+                        <h2 id="modal-reference" class="font-serif text-xl sm:text-2xl font-bold text-white tracking-wide mt-0.5 truncate">
+                            モーセ 1：39
+                        </h2>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-close-modal" class="p-2 rounded-xl text-ivory/70 hover:text-gold hover:bg-white/10 transition-colors cursor-pointer shrink-0" aria-label="閉じる">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- モーダルコンテンツ（スクロールエリア） -->
+            <div class="p-5 sm:p-7 overflow-y-auto space-y-6">
+
+                <!-- 1. 聖句本文 & 暗記練習モード -->
+                <section class="bg-obsidian/85 rounded-xl p-5 sm:p-6 border border-gold/30 relative">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-white/10">
+                        <span class="text-[11px] font-bold tracking-widest text-gold uppercase">公式聖文</span>
+                        
+                        <!-- 暗記練習用トグルボタン群 -->
+                        <div class="flex items-center gap-1.5" role="group" aria-label="暗記練習表示切替">
+                            <button type="button" data-mode="full" class="recite-mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer bg-gold text-obsidian font-bold">
+                                全文表示
+                            </button>
+                            <button type="button" data-mode="hint" class="recite-mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer bg-slateCard text-ivory/80 hover:text-white border border-white/10">
+                                頭文字ヒント
+                            </button>
+                            <button type="button" data-mode="hide" class="recite-mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer bg-slateCard text-ivory/80 hover:text-white border border-white/10">
+                                本文を隠す
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="modal-scripture-body" class="font-serif text-base sm:text-lg leading-loose text-ivory space-y-2.5 min-h-[4.5rem]">
+                        <!-- 節番号付き聖句本文 -->
+                    </div>
+                </section>
+
+                <!-- 2. 学びを深める質問 -->
+                <section class="bg-slateCard/60 rounded-xl p-5 border-l-4 border-gold">
+                    <h3 class="font-serif text-sm sm:text-base font-bold text-gold-light flex items-center gap-2 mb-3">
+                        <svg class="w-4 h-4 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        教義と生活への応用（質問）
+                    </h3>
+                    <ul id="modal-questions" class="space-y-2 text-sm sm:text-[15px] text-ivory/90 leading-relaxed list-disc list-inside marker:text-gold">
+                        <!-- 質問リスト -->
+                    </ul>
+                </section>
+
+                <!-- 3. 豆知識・聖文の背景 -->
+                <section class="bg-slateCard/40 rounded-xl p-5 border border-white/10">
+                    <h3 class="font-serif text-sm sm:text-base font-bold text-gold-light flex items-center gap-2 mb-2">
+                        <svg class="w-4 h-4 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        豆知識・聖文の背景
+                    </h3>
+                    <p id="modal-trivia" class="text-sm text-ivory/85 leading-relaxed">
+                        <!-- 豆知識テキスト -->
+                    </p>
+                </section>
+
+                <!-- 4. 自由メモ欄（自動保存） -->
+                <section class="bg-obsidian/60 rounded-xl p-4 sm:p-5 border border-white/10">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <label for="modal-memo" class="font-serif text-xs sm:text-sm font-bold text-gold-light flex items-center gap-1.5 whitespace-nowrap">
+                            <svg class="w-4 h-4 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                            <span>自由メモ<span class="inline-block whitespace-nowrap">（気づき・暗記のコツ）</span></span>
+                        </label>
+                        <span id="memo-save-status" class="text-[11px] text-emerald-400 opacity-0 transition-opacity duration-300 flex items-center gap-1 shrink-0 whitespace-nowrap">
+                            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            保存済み
+                        </span>
+                    </div>
+                    <textarea id="modal-memo" rows="3" placeholder="この聖句から学んだこと、暗記するための語呂合わせやイメージなどを自由にメモできます..." class="w-full bg-slateDeep/90 text-ivory placeholder-ivory/35 text-sm rounded-lg p-3 border border-white/15 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold/50 resize-y transition-colors"></textarea>
+                </section>
+
+            </div>
+
+            <!-- モーダルフッター：暗記チェックボタン & 前後ナビゲーション -->
+            <div class="bg-obsidian px-4 sm:px-7 py-3.5 border-t border-gold/25 flex items-center justify-between gap-2 shrink-0">
+                <button type="button" id="btn-prev" class="flex items-center gap-1 text-xs sm:text-sm font-medium text-ivory/80 hover:text-gold disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer py-2 px-2.5 rounded-lg hover:bg-white/5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    <span>前の聖句</span>
+                </button>
+
+                <!-- 暗記できた！チェックトグルボタン -->
+                <button type="button" id="btn-toggle-memorized" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 cursor-pointer shadow-md">
+                    <!-- JSで状態を切り替え -->
+                </button>
+
+                <button type="button" id="btn-next" class="flex items-center gap-1 text-xs sm:text-sm font-medium text-ivory/80 hover:text-gold disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer py-2 px-2.5 rounded-lg hover:bg-white/5">
+                    <span>次の聖句</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 誤操作防止リセット確認モーダル（2段階選択） -->
+    <div id="reset-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" aria-hidden="true">
+        <div class="modal-dialog w-full max-w-md bg-slateDeep border border-gold/45 rounded-2xl p-6 shadow-2xl">
+            <h3 class="font-serif text-lg font-bold text-gold-light mb-2">学習データのリセット</h3>
+            <p class="text-sm text-ivory/80 leading-relaxed mb-5">
+                リセットする範囲を選択してください。この操作は取り消せません。
+            </p>
+            <div class="space-y-2.5 mb-5">
+                <button type="button" id="btn-reset-checks-only" class="w-full py-2.5 px-4 rounded-xl bg-slateCard hover:bg-gold/20 text-ivory border border-gold/35 text-sm font-medium text-left flex items-center justify-between transition-colors cursor-pointer">
+                    <span>暗記チェックのみリセット（メモは残す）</span>
+                    <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+                <button type="button" id="btn-reset-all-data" class="w-full py-2.5 px-4 rounded-xl bg-red-950/40 hover:bg-red-900/60 text-red-200 border border-red-500/35 text-sm font-medium text-left flex items-center justify-between transition-colors cursor-pointer">
+                    <span>すべてリセット（チェックと自由メモを消去）</span>
+                    <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+            </div>
+            <div class="text-right">
+                <button type="button" id="btn-reset-cancel" class="px-4 py-2 rounded-xl bg-obsidian text-ivory/70 hover:text-white border border-white/10 text-xs font-medium cursor-pointer">
+                    キャンセル
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 旧約聖書マスター聖句 25個のデータセット
+         * 出典：末日聖徒イエス・キリスト教会 公式サイト 日本語版聖典（旧約聖書・高価な真珠）
+         */
+        const masteryData = [
+            {
+                id: 1,
+                reference: "モーセ 1：39",
+                keyword: "神の業と栄光",
+                symbol: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="3"/></svg>`,
+                verses: [
+                    { num: "39", text: "見よ、人の不死不滅と永遠の命をもたらすこと、これがわたしの業であり、わたしの栄光である。" }
+                ],
+                questions: [
+                    "「不死不滅」と「永遠の命」の違いは何であり、なぜその両方をもたらすことが天の御父の最も大切な業なのでしょうか？",
+                    "神のこの偉大な目的を理解することは、日々の選択や試練への向き合い方にどのような影響を与えますか？"
+                ],
+                trivia: "『高価な真珠』のモーセ書1章に記された、救いの計画全体の目的を一文で要約した最も重要な教義聖句です。不死不滅（復活して二度と死なない肉体を得ること）はキリストの贖罪によってすべての人に無償で与えられ、永遠の命（神のようになり神と共に住むこと）は聖約と従順によって授けられます。"
+            },
+            {
+                id: 2,
+                reference: "モーセ 7：18",
+                keyword: "シオンの民の特質",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M12 3L4 20h16L12 3z"/><circle cx="12" cy="14" r="2.5"/></svg>`,
+                verses: [
+                    { num: "18", text: "そして、主はご自分の民をシオンと呼ばれた。彼らが心を一つにし、思いを一つにし、義のうちに生活し、彼らの中に貧しい者がいなかったからである。" }
+                ],
+                questions: [
+                    "家庭やワード・支部の中で「心を一つにし、思いを一つにする」ために、今日あなたが貢献できることは何ですか？",
+                    "「貧しい者がいなかった」という状態は、物質的な面だけでなく、霊的・感情的な面でどのように実現できるでしょうか？"
+                ],
+                trivia: "預言者エノクが築いた聖なる都『シオン』の定義を示す聖句です。シオンとは単なる場所の名前ではなく、「心の清い者」（教義と聖約97：21）が集い、一致と愛と義のうちに生きる霊的な状態を指します。"
+            },
+            {
+                id: 3,
+                reference: "アブラハム 3：22－23",
+                keyword: "前世と高貴な霊",
+                symbol: `<svg viewBox="0 0 24 24"><polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"/></svg>`,
+                verses: [
+                    { num: "22", text: "さて、主はアブラハムに、この世が存在する前に組織された英知たちのことを示された。そして、これらすべての中に高貴な大いなる者が多くいた。" },
+                    { num: "23", text: "神はこれらの霊たちが善良なのを見て、彼らの真ん中に立って言われた、「わたしはこれらの者をわたしの支配者にしよう。」主はそのようにしてそこに立った霊たちの中におられたのである。そして、主はわたしに言われた、「アブラハムよ、あなたは彼らの一人である。あなたは生まれる前に選ばれたのである。」" }
+                ],
+                questions: [
+                    "私たち一人一人が生まれる前の前世において、天の御父に知られ、大切な使命のために選ばれていたという真理は、自己価値観をどのように高めますか？",
+                    "神の王国において「指導者・奉仕者」として選ばれた者として、どのような模範を示したいと感じますか？"
+                ],
+                trivia: "古代の記録であるアブラハム書には、天上の会議（前世の会議）の様子が鮮明に記されています。ここで言う「支配者」とは権力を振るう者ではなく、神の子供たちを導き仕える責任を委ねられた者たちを意味します。"
+            },
+            {
+                id: 4,
+                reference: "創世記 1：26－27",
+                keyword: "神のかたちに創造された人",
+                symbol: `<svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M4 20v-2a4 4 0 014-4h2a4 4 0 014 4v2"/><circle cx="16" cy="8" r="2.5"/><path d="M16 14a3.5 3.5 0 013.5 3.5V20"/></svg>`,
+                verses: [
+                    { num: "26", text: "神はまた言われた、「われわれのかたちに、われわれにかたどって人を造り、これに海の魚と、空の鳥と、家畜と、地のすべての獣と、地のすべての這うものとを治めさせよう」。" },
+                    { num: "27", text: "神は自分のかたちに人を創造された。すなわち、神のかたちに創造し、男と女とに創造された。" }
+                ],
+                questions: [
+                    "すべての男性と女性が「神のかたち」に創造されていることを覚えていると、他者への敬意や接し方はどのように変わりますか？",
+                    "地球とそのすべての被造物を「治める」とは、どのような感謝と責任ある管理（スチュワードシップ）を意味しますか？"
+                ],
+                trivia: "「われわれのかたちに」と複数形が使われているのは、天の御父と御子イエス・キリストが共に創造の業に携わられたことを示しています。人間の肉体は、復活された栄光ある神の御姿にかたどって造られています。"
+            },
+            {
+                id: 5,
+                reference: "創世記 2：24",
+                keyword: "結婚の神聖さ",
+                symbol: `<svg viewBox="0 0 24 24"><circle cx="9.5" cy="12" r="5"/><circle cx="14.5" cy="12" r="5"/></svg>`,
+                verses: [
+                    { num: "24", text: "それで人はその父と母を離れて、妻と結び合い、一体となるのである。" }
+                ],
+                questions: [
+                    "夫婦が「一体となる」ために、互いの違いを尊重しながら心・目的・愛を合わせるにはどのような努力が必要ですか？",
+                    "男女間の結婚が神によって定められた神聖な制度であるという教えは、将来の家庭設計にどのような指針を与えますか？"
+                ],
+                trivia: "救い主イエス・キリストご自身もマタイ19章5節でこの聖句を引用し、結婚の神聖さを教えられました。神殿での結び固めの儀式を通じて、この「一体となる」関係は死を超えて永遠に続くものとなります。"
+            },
+            {
+                id: 6,
+                reference: "創世記 39：9",
+                keyword: "誘惑を退ける純潔と忠誠",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 4.5-3 8.5-7 9.5-4-1-7-5-7-9.5V7l7-4z"/><path d="M9.5 12l2 2 3.5-3.5"/></svg>`,
+                verses: [
+                    { num: "9", text: "この家にはわたしよりも大いなる者はありません。また主人はわたしの自由に任せないものは何一つありません。ただあなただけは別です。あなたは主人の妻だからです。どうしてわたしはこの大きな悪をおこなって、神に罪を犯すことができましょうか」。" }
+                ],
+                questions: [
+                    "ヨセフが誘惑に直面したとき、人への恐れではなく「神に罪を犯すことはできない」という神への愛と忠誠が原動力になっていた点から何を学べますか？",
+                    "誘惑の場から迷わず身を引くために、日頃からどのような霊的な備えをしておくことができますか？"
+                ],
+                trivia: "エジプトの侍衛長ポテパルの家で仕えていた若きヨセフの言葉です。彼は不当に奴隷に売られながらも誠実さを貫き、純潔の律法を守ったことで、後にエジプト全土と家族を飢饉から救う指導者へと備えられました。"
+            },
+            {
+                id: 7,
+                reference: "出エジプト記 19：5－6",
+                keyword: "聖約の民・祭司の王国",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M4 17l3-9 5 4 5-4 3 9H4z"/><line x1="4" y1="20" x2="20" y2="20"/></svg>`,
+                verses: [
+                    { num: "5", text: "それで、もしあなたがたが、まことにわたしの声に聞き従い、わたしの契約を守るならば、あなたがたはすべての民にまさって、わたしの宝となるであろう。全地はわたしの所有だからである。" },
+                    { num: "6", text: "あなたがたはわたしに対して祭司の王国となり、また聖なる民となるであろう』。これがあなたのイスラエルの人々に語るべき言葉である」。" }
+                ],
+                questions: [
+                    "主の「宝」となり、「聖なる民」となるための条件として挙げられている「主の声に聞き従い、契約を守る」とは、具体的にどのような行いでしょうか？",
+                    "聖約の民として、世の中の他の人々に祝福をもたらす「祭司の王国」の役割をどのように果たせますか？"
+                ],
+                trivia: "シナイ山でモーセを通してイスラエルの民に与えられた神聖な約束です。ヘブライ語の「宝（セグッラー）」は、王が特別に大切にして手元に保管する秘蔵の宝石を意味しています。"
+            },
+            {
+                id: 8,
+                reference: "出エジプト記 20：3－17",
+                keyword: "十戒（神と隣人への律法）",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M5 20V7a4 4 0 014-4h2v17H5z"/><path d="M13 3h2a4 4 0 014 4v13h-6V3z"/></svg>`,
+                verses: [
+                    { num: "3", text: "あなたはわたしのほかに、なにものをも神としてはならない。" },
+                    { num: "4", text: "あなたは自分のために、刻んだ像を造ってはならない。上は天にあるもの、下は地にあるもの、また地の下の水にあるものの、どんな形をも造ってはならない。" },
+                    { num: "5", text: "それにひれ伏してはならない。それに仕えてはならない。あなたの神、主であるわたしは、ねたむ神であるから、わたしを憎むものには、父の罪を子に報いて、三四代に及ぼし、" },
+                    { num: "6", text: "わたしを愛し、わたしの戒めを守るものには、恵みを施して、千代に至るであろう。" },
+                    { num: "7", text: "あなたは、あなたの神、主の名を、みだりに唱えてはならない。主は、み名をみだりに唱えるものを、罰しないでは置かないであろう。" },
+                    { num: "8", text: "安息日を覚えて、これを聖とせよ。" },
+                    { num: "9", text: "六日のあいだ働いてあなたのすべてのわざをせよ。" },
+                    { num: "10", text: "七日目はあなたの神、主の安息であるから、なんのわざをもしてはならない。あなたもあなたのむすこ、娘、しもべ、はしため、家畜、またあなたの門のうちにいる他国の人もそうである。" },
+                    { num: "11", text: "主は六日のうちに、天と地と海と、その中のすべてのものを造って、七日目に休まれたからである。それで主は安息日を祝福して聖とされた。" },
+                    { num: "12", text: "あなたの父と母を敬え。これは、あなたの神、主が賜わる地で、あなたが長く生きるためである。" },
+                    { num: "13", text: "あなたは殺してはならない。" },
+                    { num: "14", text: "あなたは姦淫してはならない。" },
+                    { num: "15", text: "あなたは盗んではならない。" },
+                    { num: "16", text: "あなたは隣人について、偽証してはならない。" },
+                    { num: "17", text: "あなたは隣人の家をむさぼってはならない。隣人の妻、しもべ、はしため、牛、ろば、またすべて隣人のものをむさぼってはならない。" }
+                ],
+                questions: [
+                    "十戒の最初の4つの戒め（神への愛）と、後半の6つの戒め（隣人への愛）は、どのように互いを支え合っていますか？",
+                    "十戒の中で、現在のあなたの生活において特に意識して守ることで大きな祝福がもたらされると感じる戒めはどれですか？"
+                ],
+                trivia: "2枚の石の板に記された十戒は、時代や文化を超えて変わらない永遠の道徳律です。最初の4つは垂直方向（神と人との関係）、後半の6つは水平方向（人と人との関係）を正しく保つための土台となっています。"
+            },
+            {
+                id: 9,
+                reference: "ヨシュア記 24：15",
+                keyword: "わたしとわたしの家とは主に仕える",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg>`,
+                verses: [
+                    { num: "15", text: "もし主に仕えることがあなたがたの気にいらないならば、あなたがたの先祖が川の向こうで仕えた神々でも、またはあなたがたが今住んでいる地のアモリびとの神々でも、あなたがたが仕える者を、きょう、選びなさい。ただし、わたしとわたしの家とは共に主に仕えます」。" }
+                ],
+                questions: [
+                    "「きょう、選びなさい」というヨシュアの呼びかけのように、信仰の決断を先延ばしにせず今日主を選ぶことにはどのような力がありますか？",
+                    "あなたの家庭を、世の中の騒がしさから守られた「主に仕える聖なる場所」にするためにできることは何ですか？"
+                ],
+                trivia: "イスラエルの民を約束の地へと導いた預言者ヨシュアが、シケムで民を集めて語った別れの説教の言葉です。選択の自由を尊重しつつ、自らの家庭の揺るぎない基準を宣言した模範です。"
+            },
+            {
+                id: 10,
+                reference: "サムエル記上 16：7",
+                keyword: "主は心を見る",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M12 20.5C12 20.5 4 15 4 9.5A4.5 4.5 0 0112 6.8 4.5 4.5 0 0120 9.5C20 15 12 20.5 12 20.5z"/></svg>`,
+                verses: [
+                    { num: "7", text: "しかし、主はサムエルに言われた、「あなたは顔かたちや、身のたけを見てはならない。わたしはすでにその人を捨てた。主の見る所は人とは異なる。人は外貌を見、主は心を見る」。" }
+                ],
+                questions: [
+                    "外見や肩書き、世間的な評価にとらわれず、主のように人の「心」や内なる神聖さを見る目を養うにはどうすればよいでしょうか？",
+                    "自分の弱さや不完全さに落ち込むとき、「主は私の心の誠実な望みを見てくださっている」という真理はどのような慰めになりますか？"
+                ],
+                trivia: "預言者サムエルがエッサイの息子たちの中から次の王に油を注ぐ際、背が高く立派な長男エリアブを見て王にふさわしいと思ったときに主が与えられた啓示です。その後、羊飼いの末っ子ダビデが王に選ばれました。"
+            },
+            {
+                id: 11,
+                reference: "詩篇 24：3－4",
+                keyword: "主の山（神殿）に登るふさわしさ",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M2 20L9 7l4 6 3-4 6 11H2z"/></svg>`,
+                verses: [
+                    { num: "3", text: "だれが主の山に登りうるか。だれがその聖所に立ちうるか。" },
+                    { num: "4", text: "手が清く、心のいさぎよい者、そのたましいがむなしい事に望みをかけず、偽って誓わない者こそ、その人である。" }
+                ],
+                questions: [
+                    "「手が清く（行いの清さ）」「心のいさぎよい者（動機の純粋さ）」となるために、日々の悔い改めはどのような助けになりますか？",
+                    "主の宮である神殿にふさわしく参入するために備える過程で、どのような霊的な祝福を受けましたか？"
+                ],
+                trivia: "聖書における「主の山」や「聖所」は主の神殿を指します。神殿推薦状の面接で問われる基準の多くは、この詩篇24篇に記された「神と隣人に対する清さと誠実さ」に根ざしています。"
+            },
+            {
+                id: 12,
+                reference: "詩篇 119：105",
+                keyword: "み言葉はわが足のともしび",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.6.6 1 1.5 1 2.5h6c0-1 .4-1.9 1-2.5A6 6 0 0012 3z"/></svg>`,
+                verses: [
+                    { num: "105", text: "あなたのみ言葉はわが足のともしび、わが道の光です。" }
+                ],
+                questions: [
+                    "先の見えない不安や暗い状況の中で、聖文のみ言葉が「足元の一歩」を明るく照らしてくれた経験はありますか？",
+                    "毎日聖文を研究する習慣を続けることで、あなたの人生の進路はどのように守られていますか？"
+                ],
+                trivia: "詩篇119篇は聖書の中で最も長い章（全176節）であり、ヘブライ語のアルファベット22文字に沿った詩で構成されています。ほぼすべての節で神の律法・み言葉の尊さが讃えられています。"
+            },
+            {
+                id: 13,
+                reference: "詩篇 127：3",
+                keyword: "子供は主から賜わる嗣業",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M12 21V11"/><path d="M12 11c-3 0-5-2.5-5-5.5 3 0 5 2.5 5 5.5z"/><path d="M12 14c3 0 5-2.5 5-5.5-3 0-5 2.5-5 5.5z"/></svg>`,
+                verses: [
+                    { num: "3", text: "見よ、子供たちは主から賜わる嗣業であり、胎の実は報いの賜物である。" }
+                ],
+                questions: [
+                    "子供たちが「主から賜わる嗣業（神から託された神聖な宝）」であるという真理は、子育てや次の世代への教え方にどのような責任と喜びをもたらしますか？",
+                    "親だけでなく、教会や地域全体で子供たちを愛し育むために、私たちにできることは何でしょうか？"
+                ],
+                trivia: "ソロモンによる「都もうでの歌」の一つです。古代イスラエルにおいて「嗣業（しぎょう）」とは神から家族に与えられた最も大切な相続財産を意味し、子供たちが天の御父からの最大の祝福であることが歌われています。"
+            },
+            {
+                id: 14,
+                reference: "箴言 3：5－6",
+                keyword: "心をつくして主に信頼せよ",
+                symbol: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="12 6 14.5 12 12 18 9.5 12 12 6"/></svg>`,
+                verses: [
+                    { num: "5", text: "心をつくして主に信頼せよ、自分の知識にたよってはならない。" },
+                    { num: "6", text: "すべての道で主を認めよ、そうすれば、主はあなたの道をまっすぐにされる。" }
+                ],
+                questions: [
+                    "自分の知識や計画だけでは限界を感じるとき、「心をつくして主に信頼する」とはどのような行動で表せますか？",
+                    "人生のあらゆる場面で「主を認める（感謝し、導きを求める）」とき、主はどのように道を整えてくださいますか？"
+                ],
+                trivia: "自分の知恵に頼りすぎず、すべてをご存じの主の導きに委ねることを教える知恵文学の代表的な聖句です。「まっすぐにされる」とは、障害を取り除き、目的の目的地（永遠の命）へと導いてくださることを意味します。"
+            },
+            {
+                id: 15,
+                reference: "イザヤ書 1：18",
+                keyword: "悔い改めによる完全な清め",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M18 15l1 2.2 2.2 1-2.2 1L18 21.5l-1-2.3-2.2-1 2.2-1L18 15z"/></svg>`,
+                verses: [
+                    { num: "18", text: "主は言われる、「さあ、われわれは互に論じよう。たといあなたがたの罪は緋のようであっても、雪のように白くなるのだ。紅のように赤くても、羊の毛のようになるのだ」。" }
+                ],
+                questions: [
+                    "自分の過ちや罪深さに圧倒されそうなとき、「雪のように白くなる」という主の約束はどのような希望と勇気を与えますか？",
+                    "救い主イエス・キリストの贖罪を通して心から悔い改めるとき、なぜ私たちは過去にとらわれず新しく生まれ変わることができるのでしょうか？"
+                ],
+                trivia: "古代の「緋色（スカーレット）」や「紅」は、布に二度染めして深く定着させるため、人間の力では決して洗い落とせない色の象徴でした。しかしキリストの無限の贖罪は、いかなる罪の染みも完全に清める力を持っています。"
+            },
+            {
+                id: 16,
+                reference: "イザヤ書 5：20",
+                keyword: "善悪の基準を見失わない",
+                symbol: `<svg viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="20"/><line x1="5" y1="8" x2="19" y2="8"/><path d="M5 8l-2 6h4l-2-6z"/><path d="M19 8l-2 6h4l-2-6z"/></svg>`,
+                verses: [
+                    { num: "20", text: "わざわいなるかな、悪を善と呼び、善を悪と呼び、暗きを光とし、光を暗きとし、苦きを甘しとし、甘きを苦しとする者。" }
+                ],
+                questions: [
+                    "現代の社会において「悪が善と呼ばれ、善が悪と呼ばれる」ような風潮を感じるとき、真理を見極めるための確かな基準は何ですか？",
+                    "聖文と生ける預言者の教えに従うことで、霊的な「光と闇」をどのように見分けることができますか？"
+                ],
+                trivia: "預言者イザヤは、神の永遠の基準を捨てて自分たちの都合の良いように道徳を書き換える社会の危険性を警告しました。真理は多数決や時代の流行ではなく、変わることのない神の律法によって定められています。"
+            },
+            {
+                id: 17,
+                reference: "イザヤ書 29：13－14",
+                keyword: "背教と驚くべき業（福音の回復）",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4V5z"/><path d="M20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6V5z"/></svg>`,
+                verses: [
+                    { num: "13", text: "主は言われた、「この民は口をもってわたしに近づき、くちびるをもってわたしを敬うけれども、その心はわたしから遠く離れ、彼らがわたしをかしこむのは、ただ人の戒めをそらんじているだけである。" },
+                    { num: "14", text: "それゆえ、見よ、わたしは再びこの民に驚くべきわざを行い、不思議に驚くべきわざを行う。その知恵ある者の知恵は滅び、さとき者のさときは隠される」。" }
+                ],
+                questions: [
+                    "形式だけの礼拝ではなく、「心から主を敬う」ために、日々の祈りや安息日の礼拝でどのような意識を大切にしていますか？",
+                    "末日における福音の回復とモルモン書の出現が「不思議に驚くべきわざ」であると感じるのはどのような点ですか？"
+                ],
+                trivia: "13節は大背教の時代（神権の権能が失われ、人の戒めが教えられた状態）を預言し、14節は預言者ジョセフ・スミスを通して行われた「福音の回復」という驚くべき業を預言した聖句です。"
+            },
+            {
+                id: 18,
+                reference: "イザヤ書 53：3－5",
+                keyword: "メシヤの苦しみと贖罪",
+                symbol: `<svg viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="21"/><line x1="6" y1="9" x2="18" y2="9"/></svg>`,
+                verses: [
+                    { num: "3", text: "彼は侮られて人に捨てられ、悲しみの人で、病を知っていた。また顔をおおって忌みきらわれる者のように、彼は侮られ、われわれも彼を尊ばなかった。" },
+                    { num: "4", text: "まことに彼はわれわれの病を負い、われわれの悲しみをになった。しかるに、われわれは思った、彼は打たれ、神にたたかれ、苦しめられたのだと。" },
+                    { num: "5", text: "しかし彼はわれわれのとがのために傷つけられ、われわれの不義のために砕かれたのだ。彼はみずから懲らしめをうけて、われわれに平安を与え、その打たれた傷によって、われわれはいやされたのだ。" }
+                ],
+                questions: [
+                    "救い主が私たちの「とが（罪）」だけでなく「病や悲しみ」までも負ってくださったという真理は、苦しみの中にあるときどのような慰めと力を与えますか？",
+                    "主が「われわれに平安を与え、いやしてくださった」ことに感謝し、今日どのように主の愛を証することができますか？"
+                ],
+                trivia: "イエス・キリストの誕生の約700年前に、ゲツセマネと十字架での贖いの苦しみを驚くべき正確さで預言した章です。モルモン書でも預言者アビナダイがノア王と祭司たちにキリストの贖罪を証するためにこの章を引用しました（モーサヤ14章）。"
+            },
+            {
+                id: 19,
+                reference: "イザヤ書 58：6－7",
+                keyword: "真の断食の祝福",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M4 14c0 3.5 3.5 6 8 6s8-2.5 8-6H4z"/><path d="M8 9c0-2 4-2 4-4s4-2 4 0"/></svg>`,
+                verses: [
+                    { num: "6", text: "わたしが選ぶところの断食は、悪のなわを解き、くびきのひもを解き、しえたげられる者を放ち去らせ、すべてのくびきを折るなどの事ではないか。" },
+                    { num: "7", text: "また飢えた者に、あなたのパンを分け与え、さすらえる貧しい者を、あなたの家に入れ、裸の者を見て、これに着せ、自分の骨肉に身を隠さないなどの事ではないか。" }
+                ],
+                questions: [
+                    "単なる食事を抜くこと以上に、祈りと貧しい人々への思いやりを伴う「真の断食」は、どのような霊的・物質的祝福をもたらしますか？",
+                    "断食献金や日々の奉仕を通して、重荷を負っている人の「なわを解き」助けるためにできることは何ですか？"
+                ],
+                trivia: "末日聖徒の教会では毎月第一日曜日に断食を行い、二食分の食事代以上の断食献金を捧げて貧しい人々や助けを必要とする人々を支えています。イザヤ書58章は、真の断食が霊的な力と癒やしをもたらすことを教えています。"
+            },
+            {
+                id: 20,
+                reference: "イザヤ書 58：13－14",
+                keyword: "安息日を喜びの日とする",
+                symbol: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
+                verses: [
+                    { num: "13", text: "もし安息日にあなたの足をとどめ、わが聖日にあなたの楽しみをなさず、安息日を喜びの日と呼び、主の聖日を尊ぶべき日と呼び、これを尊んで、おのれの道を行わず、おのれの楽しみを求めず、むなしい言葉を語らないならば、" },
+                    { num: "14", text: "その時あなたは主によって喜びを得、わたしはあなたに地の高い所を乗り通らせ、あなたの父ヤコブの嗣業をもって、あなたを養う」。これは主の口から出た言葉である。" }
+                ],
+                questions: [
+                    "安息日を単なる「制限の日」ではなく、「喜びの日」として心待ちにするために、日曜日をどのように過ごしていますか？",
+                    "安息日を聖く保つことで、「主によって喜びを得る」という約束を経験したことはありますか？"
+                ],
+                trivia: "ラッセル・M・ネルソン大管長も「安息日は喜びの日です」と教える際に引用した重要な聖句です。世俗の活動や自分の楽しみを一時脇に置き、主を礼拝して聖約を新たにするとき、大きな霊的喜びと力が与えられます。"
+            },
+            {
+                id: 21,
+                reference: "エレミヤ書 1：4－5",
+                keyword: "前世における予任と召し",
+                symbol: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v3M12 17v3"/></svg>`,
+                verses: [
+                    { num: "4", text: "主の言葉がわたしに臨んで言った、" },
+                    { num: "5", text: "「わたしはあなたをまだ母の胎に造らないさきに、あなたを知り、あなたがまだ生れないさきに、あなたを聖別し、あなたを諸国民の預言者に立てた」。" }
+                ],
+                questions: [
+                    "エレミヤが誕生する前に「知られ、聖別されていた」ように、天の御父があなたのことも前世からご存じで愛しておられるという事実は、どのような安心感を与えますか？",
+                    "自分の力不足を感じるときでも、主が召された業を主ご自身が助けてくださることをどのように信頼できますか？"
+                ],
+                trivia: "若くして預言者に召されたエレミヤが「わたしは年が若くて、どのように語ってよいか知りません」とためらったとき、主が与えられた言葉です。前世の生活と『予任（よにん）』の教義を裏付ける重要な旧約聖書の聖句です。"
+            },
+            {
+                id: 22,
+                reference: "エゼキエル書 37：15－17",
+                keyword: "ユダの木とヨセフの木（聖書とモルモン書）",
+                symbol: `<svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/><path d="M10 12h4"/></svg>`,
+                verses: [
+                    { num: "15", text: "主の言葉がわたしに臨んで言った、" },
+                    { num: "16", text: "「人の子よ、あなたは一本の木を取り、その上に『ユダと、これに伴うイスラエルの人々のために』と書きしるしなさい。また他の木を取り、その上に『エフライムの木、すなわちヨセフと、これに伴うイスラエルの全家とのために』と書きしるしなさい。" },
+                    { num: "17", text: "そして、これらを互につなぎ合わせて一本の木とし、あなたの手の中で一つとなるようにしなさい。" }
+                ],
+                questions: [
+                    "『ユダの木（聖書）』と『ヨセフの木（モルモン書）』の両方を合わせて研究することで、イエス・キリストの福音への理解はどのように深まりましたか？",
+                    "二つの聖典が「あなたの手の中で一つとなる」ように、日々の学びの中でどのように両方を活用できますか？"
+                ],
+                trivia: "古代において文字を書き記した木の板や巻物の軸を「木」と呼びました。ユダ族の記録である『聖書』と、ヨセフ（エフライム）の子孫の記録である『モルモン書』が、末日に一つとなってイエス・キリストの証人となることを預言した聖句です。"
+            },
+            {
+                id: 23,
+                reference: "アモス書 3：7",
+                keyword: "生ける預言者を通した啓示",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M7 8l5-5 5 5"/><circle cx="12" cy="14" r="3"/></svg>`,
+                verses: [
+                    { num: "7", text: "まことに主なる神はそのしもべである預言者にその隠れた事を示さないでは、何事をもなされない。" }
+                ],
+                questions: [
+                    "現代にも生ける預言者が召されており、主がご自身の計画や導きを明らかにしてくださっていることは、なぜ大きな祝福なのでしょうか？",
+                    "総大会などで預言者や使徒たちが語る勧告に耳を傾け従うことで、どのような霊的な守りを受けましたか？"
+                ],
+                trivia: "天の御父は子供たちを愛しておられるため、混乱や試練の時代に道に迷うことがないよう、いつの時代も預言者を召してご自身の御心を明らかにされます。これは回復された福音の最も重要な柱の一つです。"
+            },
+            {
+                id: 24,
+                reference: "マラキ書 3：8－10",
+                keyword: "什分の一の律法と天の窓の祝福",
+                symbol: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/></svg>`,
+                verses: [
+                    { num: "8", text: "人は神の物を盗むであろうか。しかし、あなたがたはわたしの物を盗んでいる。ところがあなたがたは『どうしてわれわれはあなたの物を盗んでいるか』と言う。それは十分の一と捧げ物とによってである。" },
+                    { num: "9", text: "あなたがたはのろいをもってのろわれる。あなたがたすべての国民がわたしの物を盗んでいるからである。" },
+                    { num: "10", text: "万軍の主は言われる、わたしの宮に食物のあるように、十分の一全部を倉に携えてきなさい。これをもってわたしを試み、わたしが天の窓を開いて、あふるる恵みを、あなたがたに注ぐか否かを見なさい。" }
+                ],
+                questions: [
+                    "什分の一の律法を忠実に守ることで、「天の窓が開かれ、あふるる恵みが注がれる」という約束をどのように経験しましたか？",
+                    "什分の一を納めることは、お金の問題ではなく、主への信仰と感謝の表れであることをどのように感じますか？"
+                ],
+                trivia: "聖典の中で唯一、主が「これをもってわたしを試み（試して）……見なさい」と招いておられる聖句です。什分の一は私たちの収入の10分の1を主に捧げる律法であり、世界中で主の教会と神殿を建設し福音を宣べ伝えるために用いられています。"
+            },
+            {
+                id: 25,
+                reference: "マラキ書 4：5－6",
+                keyword: "エリヤの来臨と家族の結び固め",
+                symbol: `<svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="7"/></svg>`,
+                verses: [
+                    { num: "5", text: "見よ、主の大いなる恐るべき日が来る前に、わたしは預言者エリヤをあなたがたにつかわす。" },
+                    { num: "6", text: "彼は父の心をその子供たちに向けさせ、子供たちの心をその父に向けさせる。これはわたしが来て、のろいをもってこの国を撃つことのないためである」。" }
+                ],
+                questions: [
+                    "「子供たちの心をその父（先祖）に向けさせる」ために、家族歴史（系図）や神殿での身代わりの儀式に参加するとき、どのような喜びを感じますか？",
+                    "エリヤによって回復された結び固めの鍵により、家族が永遠に結ばれるという知識は、現在の家族関係にどのような希望を与えますか？"
+                ],
+                trivia: "旧約聖書の最後の2節です。この預言は1836年4月3日、オハイオ州カートランド神殿において預言者エリヤがジョセフ・スミスとオリバー・カウドリに現れ、結び固めの神権の鍵を授けたことによって成就しました（教義と聖約110：13－16）。"
+            }
+        ];
+
+        // ストレージキー
+        const STORAGE_MEMORIZED_KEY = 'ot_mastery_memorized_v1';
+        const STORAGE_MEMOS_KEY = 'ot_mastery_memos_v1';
+
+        // アプリケーション状態
+        let memorizedIds = new Set();
+        let userMemos = {};
+        let currentFilter = 'all'; // 'all' | 'unmemorized' | 'memorized'
+        let activeScriptureId = null;
+        let reciteMode = 'full'; // 'full' | 'hint' | 'hide'
+        let memoSaveTimer = null;
+
+        // DOM要素
+        const tilesGrid = document.getElementById('tiles-grid');
+        const emptyState = document.getElementById('empty-state');
+        const emptyStateText = document.getElementById('empty-state-text');
+        const progressCount = document.getElementById('progress-count');
+        const progressBar = document.getElementById('progress-bar');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+
+        // モーダル要素
+        const detailModal = document.getElementById('detail-modal');
+        const modalSymbol = document.getElementById('modal-symbol');
+        const modalNumber = document.getElementById('modal-number');
+        const modalKeyword = document.getElementById('modal-keyword');
+        const modalReference = document.getElementById('modal-reference');
+        const modalScriptureBody = document.getElementById('modal-scripture-body');
+        const modalQuestions = document.getElementById('modal-questions');
+        const modalTrivia = document.getElementById('modal-trivia');
+        const modalMemo = document.getElementById('modal-memo');
+        const memoSaveStatus = document.getElementById('memo-save-status');
+        const btnToggleMemorized = document.getElementById('btn-toggle-memorized');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const reciteModeBtns = document.querySelectorAll('.recite-mode-btn');
+
+        // リセットモーダル要素
+        const resetModal = document.getElementById('reset-modal');
+
+        // データの読み込み
+        function loadStorage() {
+            try {
+                const savedMem = localStorage.getItem(STORAGE_MEMORIZED_KEY);
+                if (savedMem) {
+                    const parsed = JSON.parse(savedMem);
+                    if (Array.isArray(parsed)) memorizedIds = new Set(parsed);
+                }
+                const savedMemos = localStorage.getItem(STORAGE_MEMOS_KEY);
+                if (savedMemos) {
+                    const parsedMemos = JSON.parse(savedMemos);
+                    if (parsedMemos && typeof parsedMemos === 'object') userMemos = parsedMemos;
+                }
+            } catch (e) {
+                console.error('ストレージの読み込みエラー:', e);
+            }
+        }
+
+        // 暗記状態の保存
+        function saveMemorized() {
+            try {
+                localStorage.setItem(STORAGE_MEMORIZED_KEY, JSON.stringify(Array.from(memorizedIds)));
+            } catch (e) {
+                console.error('暗記状態の保存エラー:', e);
+            }
+        }
+
+        // メモの保存
+        function saveMemos() {
+            try {
+                localStorage.setItem(STORAGE_MEMOS_KEY, JSON.stringify(userMemos));
+            } catch (e) {
+                console.error('メモの保存エラー:', e);
+            }
+        }
+
+        // 進捗バーの更新
+        function updateProgress() {
+            const count = memorizedIds.size;
+            const total = masteryData.length;
+            const pct = Math.round((count / total) * 100);
+            progressCount.textContent = `${count} / ${total}`;
+            progressBar.style.width = `${pct}%`;
+        }
+
+        // タイルの描画
+        function renderTiles() {
+            tilesGrid.innerHTML = '';
+
+            const filteredData = masteryData.filter(item => {
+                const isMem = memorizedIds.has(item.id);
+                if (currentFilter === 'memorized') return isMem;
+                if (currentFilter === 'unmemorized') return !isMem;
+                return true;
+            });
+
+            if (filteredData.length === 0) {
+                tilesGrid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyStateText.textContent = currentFilter === 'memorized'
+                    ? 'まだ暗記済みにチェックされた聖句はありません。'
+                    : 'すべてのマスター聖句を暗記しました！素晴らしい達成です。';
+            } else {
+                tilesGrid.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+            }
+
+            filteredData.forEach(item => {
+                const isMem = memorizedIds.has(item.id);
+                const hasMemo = Boolean(userMemos[item.id] && userMemos[item.id].trim().length > 0);
+                const numStr = String(item.id).padStart(2, '0');
+
+                const tile = document.createElement('div');
+                tile.role = 'button';
+                tile.tabIndex = 0;
+                tile.setAttribute('aria-label', `${item.reference} を開く`);
+
+                // 状態に応じたスタイル設定
+                let cardStyle = 'mastery-tile relative rounded-2xl p-4 sm:p-5 border flex flex-col justify-between min-h-[124px] cursor-pointer select-none group ';
+                if (isMem) {
+                    cardStyle += 'bg-gradient-to-br from-slateCard/95 to-gold-dark/25 border-gold/65 shadow-gold-subtle ';
+                } else {
+                    cardStyle += 'bg-slateDeep/75 border-white/15 hover:bg-slateCard/85 ';
+                }
+                tile.className = cardStyle;
+
+                // 上部行：番号 & メモアイコン & クイック暗記チェックボタン
+                const topRow = document.createElement('div');
+                topRow.className = 'flex items-center justify-between gap-2 mb-3';
+
+                const leftMeta = document.createElement('div');
+                leftMeta.className = 'flex items-center gap-2';
+                leftMeta.innerHTML = `
+                    <span class="font-mono text-xs font-bold tracking-wider ${isMem ? 'text-gold' : 'text-ivory/45 group-hover:text-gold/80'} transition-colors">
+                        ${numStr}
+                    </span>
+                    ${hasMemo ? `<span class="text-gold/80" title="メモあり"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></span>` : ''}
+                `;
+
+                // 右上のクイックチェックボタン（タイルを開かずに直接チェック可能）
+                const quickCheckBtn = document.createElement('button');
+                quickCheckBtn.type = 'button';
+                quickCheckBtn.title = isMem ? '暗記済みを解除' : '暗記済みにする';
+                quickCheckBtn.setAttribute('aria-label', isMem ? `${item.reference} の暗記済みを解除` : `${item.reference} を暗記済みにする`);
+                quickCheckBtn.className = `w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                    isMem
+                        ? 'bg-gold text-obsidian shadow-sm hover:bg-gold-light'
+                        : 'bg-obsidian/70 text-ivory/35 border border-white/15 hover:border-gold/60 hover:text-gold'
+                }`;
+                quickCheckBtn.innerHTML = `
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                    </svg>
+                `;
+
+                quickCheckBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleMemorizedStatus(item.id);
+                });
+
+                topRow.appendChild(leftMeta);
+                topRow.appendChild(quickCheckBtn);
+
+                // 中央〜下部：聖句の箇所（メイン表示）とキーワード
+                const bodyArea = document.createElement('div');
+                bodyArea.className = 'mt-auto';
+
+                const refEl = document.createElement('h2');
+                refEl.className = `font-serif text-lg sm:text-[19px] font-bold leading-snug tracking-wide transition-colors ${
+                    isMem ? 'text-gold-light' : 'text-ivory group-hover:text-white'
+                }`;
+                refEl.textContent = item.reference;
+
+                const kwEl = document.createElement('p');
+                kwEl.className = 'text-xs text-ivory/50 truncate mt-1';
+                kwEl.textContent = item.keyword;
+
+                bodyArea.appendChild(refEl);
+                bodyArea.appendChild(kwEl);
+
+                tile.appendChild(topRow);
+                tile.appendChild(bodyArea);
+
+                // タイルクリック・Enterキーでモーダルを開く
+                tile.addEventListener('click', () => openDetailModal(item.id));
+                tile.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openDetailModal(item.id);
+                    }
+                });
+
+                tilesGrid.appendChild(tile);
+            });
+
+            updateProgress();
+        }
+
+        // 暗記済みステータスの切り替え
+        function toggleMemorizedStatus(id) {
+            if (memorizedIds.has(id)) {
+                memorizedIds.delete(id);
+            } else {
+                memorizedIds.add(id);
+            }
+            saveMemorized();
+            renderTiles();
+
+            if (activeScriptureId === id) {
+                updateModalMemorizedButton(id);
+            }
+        }
+
+        // 暗記練習モードに応じた本文HTML生成
+        function renderScriptureVerses(verses, mode) {
+            modalScriptureBody.innerHTML = '';
+
+            if (mode === 'hide') {
+                const hiddenBox = document.createElement('div');
+                hiddenBox.className = 'py-6 text-center text-ivory/50 text-sm font-sans flex flex-col items-center gap-2';
+                hiddenBox.innerHTML = `
+                    <svg class="w-6 h-6 text-gold/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                    </svg>
+                    <span>聖句を暗唱してみましょう（「全文表示」または「頭文字ヒント」で確認できます）</span>
+                `;
+                modalScriptureBody.appendChild(hiddenBox);
+                return;
+            }
+
+            verses.forEach(v => {
+                const p = document.createElement('p');
+                p.className = 'leading-relaxed';
+
+                let displayText = v.text;
+                if (mode === 'hint') {
+                    // 句読点や括弧を残しつつ、各文節の先頭1文字以外を「○」にして頭文字ヒント化
+                    displayText = maskTextForHint(v.text);
+                }
+
+                p.innerHTML = `<span class="inline-block font-sans text-xs font-bold text-gold mr-2 select-none">${v.num}</span>${displayText}`;
+                modalScriptureBody.appendChild(p);
+            });
+        }
+
+        // 頭文字ヒント生成ヘルパー（日本語文節の最初の1文字を残してマスク）
+        function maskTextForHint(text) {
+            // 句読点・括弧類で分割してそれぞれの先頭文字を残す
+            const tokens = text.split(/([、。，「」『』（）・！？\s]+)/);
+            return tokens.map(token => {
+                if (!token || /^[、。，「」『』（）・！？\s]+$/.test(token)) {
+                    return token;
+                }
+                const chars = Array.from(token);
+                if (chars.length <= 1) return token;
+                return chars[0] + '・'.repeat(Math.min(chars.length - 1, 8));
+            }).join('');
+        }
+
+        // 暗記練習ボタンのアクティブ状態更新
+        function updateReciteButtonsUI() {
+            reciteModeBtns.forEach(btn => {
+                const isSelected = btn.dataset.mode === reciteMode;
+                if (isSelected) {
+                    btn.className = 'recite-mode-btn px-2.5 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer bg-gold text-obsidian';
+                } else {
+                    btn.className = 'recite-mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer bg-slateCard text-ivory/80 hover:text-white border border-white/10';
+                }
+            });
+        }
+
+        // モーダル内の「暗記できた！」ボタン更新
+        function updateModalMemorizedButton(id) {
+            const isMem = memorizedIds.has(id);
+            if (isMem) {
+                btnToggleMemorized.className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 cursor-pointer bg-gold text-obsidian shadow-gold-active hover:bg-gold-light';
+                btnToggleMemorized.innerHTML = `
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    <span>暗記済み</span>
+                `;
+            } else {
+                btnToggleMemorized.className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 cursor-pointer bg-slateCard text-gold-light border border-gold/50 hover:bg-gold/15';
+                btnToggleMemorized.innerHTML = `
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    <span>暗記できたらチェック</span>
+                `;
+            }
+        }
+
+        // 詳細モーダルを開く
+        function openDetailModal(id) {
+            const item = masteryData.find(d => d.id === id);
+            if (!item) return;
+
+            activeScriptureId = id;
+            reciteMode = 'full';
+            updateReciteButtonsUI();
+
+            // ヘッダー情報
+            modalSymbol.innerHTML = item.symbol;
+            modalNumber.textContent = `NO.${String(item.id).padStart(2, '0')}`;
+            modalKeyword.textContent = item.keyword;
+            modalReference.textContent = item.reference;
+
+            // 本文
+            renderScriptureVerses(item.verses, reciteMode);
+
+            // 質問
+            modalQuestions.innerHTML = '';
+            item.questions.forEach(q => {
+                const li = document.createElement('li');
+                li.textContent = q;
+                modalQuestions.appendChild(li);
+            });
+
+            // 豆知識
+            modalTrivia.textContent = item.trivia;
+
+            // 自由メモ
+            modalMemo.value = userMemos[id] || '';
+            memoSaveStatus.style.opacity = '0';
+
+            // 暗記チェックボタン
+            updateModalMemorizedButton(id);
+
+            // 前後ナビゲーション状態
+            btnPrev.disabled = id <= 1;
+            btnNext.disabled = id >= masteryData.length;
+
+            // 表示
+            detailModal.classList.add('is-open');
+            detailModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 詳細モーダルを閉じる
+        function closeDetailModal() {
+            detailModal.classList.remove('is-open');
+            detailModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            activeScriptureId = null;
+        }
+
+        // イベントリスナー登録
+        document.getElementById('btn-close-modal').addEventListener('click', closeDetailModal);
+
+        detailModal.addEventListener('click', (e) => {
+            if (e.target === detailModal) closeDetailModal();
+        });
+
+        btnToggleMemorized.addEventListener('click', () => {
+            if (activeScriptureId !== null) {
+                toggleMemorizedStatus(activeScriptureId);
+            }
+        });
+
+        btnPrev.addEventListener('click', () => {
+            if (activeScriptureId > 1) openDetailModal(activeScriptureId - 1);
+        });
+
+        btnNext.addEventListener('click', () => {
+            if (activeScriptureId < masteryData.length) openDetailModal(activeScriptureId + 1);
+        });
+
+        // 暗記練習モード切替
+        reciteModeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (activeScriptureId === null) return;
+                reciteMode = btn.dataset.mode;
+                updateReciteButtonsUI();
+                const item = masteryData.find(d => d.id === activeScriptureId);
+                if (item) renderScriptureVerses(item.verses, reciteMode);
+            });
+        });
+
+        // 自由メモの自動保存
+        modalMemo.addEventListener('input', () => {
+            if (activeScriptureId === null) return;
+            const id = activeScriptureId;
+            const val = modalMemo.value;
+
+            if (val.trim() === '') {
+                delete userMemos[id];
+            } else {
+                userMemos[id] = val;
+            }
+            saveMemos();
+            renderTiles(); // タイルのメモアイコン有無を即時反映
+
+            // 「保存済み」バッジの表示
+            memoSaveStatus.style.opacity = '1';
+            clearTimeout(memoSaveTimer);
+            memoSaveTimer = setTimeout(() => {
+                memoSaveStatus.style.opacity = '0';
+            }, 1800);
+        });
+
+        // フィルター切替
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                filterButtons.forEach(b => {
+                    if (b === btn) {
+                        b.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer bg-gold text-obsidian font-bold';
+                    } else {
+                        b.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer text-ivory/75 hover:text-white';
+                    }
+                });
+                renderTiles();
+            });
+        });
+
+        // リセット確認モーダル制御
+        document.getElementById('btn-reset-trigger').addEventListener('click', () => {
+            resetModal.classList.add('is-open');
+            resetModal.setAttribute('aria-hidden', 'false');
+        });
+
+        function closeResetModal() {
+            resetModal.classList.remove('is-open');
+            resetModal.setAttribute('aria-hidden', 'true');
+        }
+
+        document.getElementById('btn-reset-cancel').addEventListener('click', closeResetModal);
+        resetModal.addEventListener('click', (e) => {
+            if (e.target === resetModal) closeResetModal();
+        });
+
+        document.getElementById('btn-reset-checks-only').addEventListener('click', () => {
+            memorizedIds.clear();
+            saveMemorized();
+            renderTiles();
+            closeResetModal();
+        });
+
+        document.getElementById('btn-reset-all-data').addEventListener('click', () => {
+            memorizedIds.clear();
+            userMemos = {};
+            saveMemorized();
+            saveMemos();
+            renderTiles();
+            closeResetModal();
+        });
+
+        // キーボードショートカット（Escで閉じる、左右キーで聖句移動）
+        document.addEventListener('keydown', (e) => {
+            if (resetModal.classList.contains('is-open')) {
+                if (e.key === 'Escape') closeResetModal();
+                return;
+            }
+            if (!detailModal.classList.contains('is-open')) return;
+
+            // テキストエリア入力中は矢印キーでの聖句移動を無効化
+            if (document.activeElement === modalMemo) {
+                if (e.key === 'Escape') modalMemo.blur();
+                return;
+            }
+
+            if (e.key === 'Escape') closeDetailModal();
+            if (e.key === 'ArrowLeft' && activeScriptureId > 1) openDetailModal(activeScriptureId - 1);
+            if (e.key === 'ArrowRight' && activeScriptureId < masteryData.length) openDetailModal(activeScriptureId + 1);
+        });
+
+        // 初期化
+        window.onload = function() {
+            loadStorage();
+            renderTiles();
+        };
+    </script>
+</body>
+</html>
