@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旧約聖書の学び総集編</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Serif JP & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif JP"', 'serif'],
+                        sans: ['"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        midnight: '#090e1a',
+                        royal: '#111b33',
+                        gold: {
+                            light: '#f3e5ab',
+                            DEFAULT: '#d4af37',
+                            dark: '#aa8222',
+                        },
+                        parchment: {
+                            light: '#fcfaf2',
+                            DEFAULT: '#f7f3e8',
+                            dark: '#eae2ce',
+                        }
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 18px rgba(212, 175, 55, 0.35)',
+                        'card-hover': '0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(212, 175, 55, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(ellipse at top, #152242 0%, #090e1a 70%, #050811 100%);
+            min-height: 100vh;
+            color: #f7f3e8;
+            overflow-x: hidden;
+        }
+
+        /* 背景パーティクルキャンバス */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* カードの3Dフリップ・ホバーアニメーション */
+        .calendar-card {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease, background-color 0.35s ease;
+            transform-style: preserve-3d;
+        }
+
+        .calendar-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 15px rgba(212, 175, 55, 0.35);
+            border-color: rgba(212, 175, 55, 0.8);
+        }
+
+        .calendar-card:active {
+            transform: scale(0.98);
+        }
+
+        /* 開封アニメーション用クラス */
+        @keyframes cardFlipOpen {
+            0% { transform: perspective(800px) rotateY(0deg) scale(1); }
+            50% { transform: perspective(800px) rotateY(15deg) scale(1.05); }
+            100% { transform: perspective(800px) rotateY(0deg) scale(1); }
+        }
+
+        .card-opening {
+            animation: cardFlipOpen 0.45s ease-out;
+        }
+
+        /* モーダルアニメーション */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            transform: scale(0.92) translateY(15px);
+            opacity: 0;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+        }
+
+        .modal-backdrop.active .modal-content {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        /* 羊皮紙風の繊細なテクスチャ感 */
+        .parchment-bg {
+            background-color: #faf6eb;
+            background-image: radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 0);
+            background-size: 20px 20px;
+        }
+
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090e1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a3b63;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold selection:text-midnight">
+
+    <!-- 背景アニメーション用キャンバス -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- メインコンテナ -->
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        
+        <!-- ヘッダー（タイトルのみ・サブタイトル無し） -->
+        <header class="text-center mb-8 sm:mb-12">
+            <div class="inline-flex items-center justify-center mb-3">
+                <!-- 星の装飾アイコン -->
+                <svg class="w-6 h-6 text-gold mr-2 opacity-90" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2L14.8 8.8L22 9.5L16.5 14.2L18.2 21.3L12 17.5L5.8 21.3L7.5 14.2L2 9.5L9.2 8.8L12 2Z"/>
+                </svg>
+                <span class="text-gold tracking-[0.25em] text-xs sm:text-sm font-serif uppercase">December Study Calendar</span>
+                <svg class="w-6 h-6 text-gold ml-2 opacity-90" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2L14.8 8.8L22 9.5L16.5 14.2L18.2 21.3L12 17.5L5.8 21.3L7.5 14.2L2 9.5L9.2 8.8L12 2Z"/>
+                </svg>
+            </div>
+            <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-gold-light via-gold to-gold-light drop-shadow-sm py-1">
+                旧約聖書の学び総集編
+            </h1>
+            <div class="w-24 sm:w-32 h-0.5 bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mt-4"></div>
+        </header>
+
+        <!-- 進捗バー＆コントロールパネル -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 sm:mb-8 bg-royal/70 backdrop-blur-md border border-gold/25 rounded-2xl px-5 py-3.5 shadow-lg">
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-start">
+                <div class="flex items-center gap-1.5 text-sm text-parchment/90">
+                    <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                    <span>学びの記録:</span>
+                    <span id="progress-text" class="font-serif font-bold text-gold text-base">0 / 31</span>
+                </div>
+                <div class="w-28 sm:w-36 h-2 bg-midnight/80 rounded-full overflow-hidden border border-gold/20">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-gold-dark to-gold transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 text-xs">
+                <button id="btn-open-all" class="px-3 py-1.5 rounded-lg bg-midnight/60 hover:bg-gold/20 text-gold-light border border-gold/30 transition-colors cursor-pointer">
+                    すべて開封済みにする
+                </button>
+                <button id="btn-reset" class="px-3 py-1.5 rounded-lg bg-midnight/60 hover:bg-red-900/40 text-parchment/70 hover:text-red-200 border border-white/10 hover:border-red-400/30 transition-colors cursor-pointer">
+                    リセット
+                </button>
+            </div>
+        </div>
+
+        <!-- 31日間のカレンダーグリッド -->
+        <main>
+            <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-3 sm:gap-4">
+                <!-- JavaScriptで31枚のカードを生成 -->
+            </div>
+        </main>
+
+        <!-- フッター -->
+        <footer class="mt-12 text-center text-xs text-parchment/50 pb-6">
+            <p class="font-serif">聖句引用：日本聖書協会『口語訳聖書』</p>
+        </footer>
+    </div>
+
+    <!-- 聖句＆学びの質問 モーダルウィンドウ -->
+    <div id="scripture-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm" aria-hidden="true">
+        <div class="modal-content relative w-full max-w-2xl max-h-[90vh] flex flex-col parchment-bg text-slate-800 rounded-2xl shadow-2xl border-2 border-gold overflow-hidden">
+            
+            <!-- モーダルヘッダー -->
+            <div class="relative bg-gradient-to-r from-midnight via-royal to-midnight text-parchment px-5 sm:px-7 py-4 sm:py-5 border-b border-gold/50 flex items-center justify-between shrink-0">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="modal-day-badge" class="inline-block px-2.5 py-0.5 text-xs font-bold bg-gold text-midnight rounded-full">
+                            12月1日
+                        </span>
+                        <span id="modal-theme-tag" class="text-xs text-gold-light/90 font-medium">
+                            天地創造
+                        </span>
+                    </div>
+                    <h2 id="modal-reference" class="font-serif text-xl sm:text-2xl font-bold text-gold-light mt-1">
+                        創世記 1:1
+                    </h2>
+                </div>
+                <button id="modal-close-btn" class="p-2 rounded-full text-parchment/80 hover:text-gold hover:bg-white/10 transition-colors cursor-pointer" aria-label="閉じる">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- モーダル本文（スクロール可能） -->
+            <div class="p-5 sm:p-7 overflow-y-auto space-y-6">
+                
+                <!-- 1. 聖句本文（口語訳） -->
+                <section class="relative bg-white/80 rounded-xl p-5 sm:p-6 border border-gold/40 shadow-inner">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold tracking-wider text-gold-dark uppercase flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+                            口語訳聖書
+                        </span>
+                        <button id="btn-copy-scripture" class="text-xs text-slate-500 hover:text-gold-dark flex items-center gap-1 px-2 py-1 rounded hover:bg-gold/10 transition-colors cursor-pointer" title="聖句をコピー">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                            <span id="copy-label">コピー</span>
+                        </button>
+                    </div>
+                    <blockquote id="modal-scripture-text" class="font-serif text-lg sm:text-xl leading-relaxed text-slate-900 font-medium">
+                        <!-- 聖句テキスト -->
+                    </blockquote>
+                </section>
+
+                <!-- 2. 学びの質問（LDSの福音・教えの視点） -->
+                <section class="bg-royal/5 rounded-xl p-5 border-l-4 border-gold">
+                    <h3 class="font-serif text-base sm:text-lg font-bold text-royal flex items-center gap-2 mb-3">
+                        <svg class="w-5 h-5 text-gold-dark shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        分かち合いと黙想のための質問
+                    </h3>
+                    <ul id="modal-questions" class="space-y-2.5 text-slate-800 text-sm sm:text-base leading-relaxed list-disc list-inside marker:text-gold-dark">
+                        <!-- 質問リスト -->
+                    </ul>
+                </section>
+
+                <!-- 3. 豆知識・背景解説 -->
+                <section class="bg-amber-50/70 rounded-xl p-4 sm:p-5 border border-amber-200/80">
+                    <h3 class="font-serif text-sm sm:text-base font-bold text-amber-900 flex items-center gap-1.5 mb-2">
+                        <svg class="w-4 h-4 text-amber-700 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                        </svg>
+                        聖句の豆知識・福音のポイント
+                    </h3>
+                    <p id="modal-trivia" class="text-slate-700 text-sm leading-relaxed">
+                        <!-- 豆知識テキスト -->
+                    </p>
+                </section>
+
+            </div>
+
+            <!-- モーダルフッター（前後移動ナビゲーション） -->
+            <div class="bg-parchment-dark/60 px-5 sm:px-7 py-3.5 border-t border-gold/30 flex items-center justify-between shrink-0">
+                <button id="btn-prev-day" class="flex items-center gap-1 text-sm font-medium text-royal hover:text-gold-dark disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer py-1 px-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    前の日
+                </button>
+                <button id="btn-modal-done" class="px-5 py-1.5 rounded-full bg-royal hover:bg-midnight text-gold-light text-sm font-medium shadow transition-colors cursor-pointer">
+                    閉じる
+                </button>
+                <button id="btn-next-day" class="flex items-center gap-1 text-sm font-medium text-royal hover:text-gold-dark disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer py-1 px-2">
+                    次の日
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 確認用カスタムダイアログ（alert/confirm代替） -->
+    <div id="confirm-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="modal-content w-full max-w-sm bg-royal border border-gold/50 rounded-2xl p-6 text-center shadow-2xl">
+            <p id="confirm-message" class="text-parchment text-base font-medium mb-6 leading-relaxed"></p>
+            <div class="flex justify-center gap-3">
+                <button id="confirm-cancel" class="px-4 py-2 rounded-xl bg-midnight/80 text-parchment/80 hover:text-white border border-white/15 text-sm cursor-pointer">
+                    キャンセル
+                </button>
+                <button id="confirm-ok" class="px-5 py-2 rounded-xl bg-gold hover:bg-gold-light text-midnight font-bold text-sm cursor-pointer">
+                    実行する
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 12月1日〜31日 旧約聖書データ
+         * 聖句本文：日本聖書協会『口語訳聖書』（1955年版）準拠
+         * 質問・解説：末日聖徒イエス・キリスト教会の教え・視点に基づく
+         */
+        const scriptureData = [
+            {
+                day: 1,
+                reference: "創世記 1:1",
+                theme: "天地創造と神の計画",
+                text: "はじめに神は天と地とを創造された。",
+                questions: [
+                    "天の御父と御子イエス・キリストが私たちのためにこの美しい地球を創造されたことを思うとき、神へのどのような感謝が湧いてきますか？",
+                    "あなたの人生における混乱や「まだ形のない」状態に、主はどのように秩序と光をもたらしてくださっていますか？"
+                ],
+                trivia: "回復された福音では、天の御父の指揮のもと、前世の御子イエス・キリスト（エホバ）がすべての創造を行われたと教えています。地球の創造は、神の子供たちが肉体を得て成長する『救いの計画』の不可欠な第一歩です。"
+            },
+            {
+                day: 2,
+                reference: "創世記 1:27",
+                theme: "神のかたちに創造された存在",
+                text: "神は自分のかたちに人を創造された。すなわち、神のかたちに創造し、男と女とに創造された。",
+                questions: [
+                    "すべての人が天の両親の愛する霊の息子・娘であり、神のかたちに造られているという真理は、自分自身や周囲の人々への見方をどのように変えますか？",
+                    "肉体と霊が結び合わされた神聖な存在として、自分の体と心をどのように大切に扱うことができるでしょうか？"
+                ],
+                trivia: "『家族―世界への宣言』でも強調されている通り、男性と女性は神のかたちに創造された神聖な存在であり、性別は前世・現世・永遠にわたる個人の本質的な特質と目的を定めるものです。"
+            },
+            {
+                day: 3,
+                reference: "創世記 2:24",
+                theme: "結婚と家族の結びつき",
+                text: "それで人はその父と母を離れて、妻と結び合い、一体となるのである。",
+                questions: [
+                    "夫婦や家族が心を一つにして「一体となる」ために、日々の生活の中でどのような愛と奉仕の行いが助けになりますか？",
+                    "神殿の結び固めの儀式を通じて家族関係が永遠に続くという約束は、今の家族との関わり方にどのような希望を与えますか？"
+                ],
+                trivia: "エデンの園でアダムとエバが結ばれた最初の結婚は、死が存在する前であったため「永遠の結婚」でした。今日の神殿での結び固めは、この原初の神聖な結婚の模範を回復したものです。"
+            },
+            {
+                day: 4,
+                reference: "創世記 12:2-3",
+                theme: "アブラハムの契約と祝福",
+                text: "わたしはあなたを大いなる国民とし、あなたを祝福し、あなたの名を大きくしよう。あなたは祝福の基となるであろう。あなたを祝福する者をわたしは祝福し、あなたをのろう者をわたしはのろう。地のすべてのやからは、あなたによって祝福される」。",
+                questions: [
+                    "アブラハムの契約を受け継ぐ者として、あなたは周囲の人々にとってどのように「祝福の基」となることができますか？",
+                    "主と交わした聖約（バプテスマや神殿の聖約）を守るとき、どのような霊的な力と導きを経験してきましたか？"
+                ],
+                trivia: "神がアブラハムと交わされたこの約束は『アブラハムの契約』と呼ばれ、子孫の繁栄、神権と福音の祝福、そして世界のすべての家族を祝福する責任が含まれています。現代の聖徒も聖約によってこの契約の継承者となります。"
+            },
+            {
+                day: 5,
+                reference: "創世記 39:9",
+                theme: "ヨセフの純潔と神への忠誠",
+                text: "この家にはわたしよりも大いなる者はありません。また主人はわたしの自由に任せないものは何一つありません。ただあなただけは別です。あなたは主人の妻だからです。どうしてわたしはこの大きな悪をおこなって、神に罪を犯すことができましょうか」。",
+                questions: [
+                    "誰も見ていない状況でも、ヨセフのように「神に対して誠実でありたい」という思いがあなたを守ってくれた経験はありますか？",
+                    "純潔の律法を守り、心を清く保つことは、聖霊の伴侶を得るうえでなぜそれほど重要なのでしょうか？"
+                ],
+                trivia: "エジプトに売られたヨセフは、不当な扱いを受けても決して神への忠誠を曲げませんでした。誘惑の場から文字通り「逃げ去った」ヨセフの模範は、現代の標準を守るうえでの力強い手本です。"
+            },
+            {
+                day: 6,
+                reference: "出エジプト記 3:14",
+                theme: "わたしはあるという者（エホバ）",
+                text: "神はモーセに言われた、「わたしは、有って有る者」。また言われた、「イスラエルの人々にこう言いなさい、『「わたしは有る」というかたが、わたしをあなたがたにつかわされました』と」。",
+                questions: [
+                    "旧約の「わたしはあるという者（エホバ）」が、新約で肉体を受けて来られた救い主イエス・キリストご自身であると知ることは、旧約聖書の読み方にどのような深みを与えますか？",
+                    "自分の力不足や不安を感じるとき、モーセを支えられた永遠に変わらない主の御名は、あなたにどのような安心感を与えますか？"
+                ],
+                trivia: "ヘブライ語の「わたしはある（エフイェ）」は神の御名「ヤハウェ（エホバ）」と深く結びついています。ヨハネによる福音書8章58節でイエスが「アブラハムの生れる前からわたしはある」と宣言されたのは、ご自身がこのエホバであることを証された言葉です。"
+            },
+            {
+                day: 7,
+                reference: "出エジプト記 14:14",
+                theme: "紅海の前での信仰と主の救い",
+                text: "主があなたがたのために戦われるから、あなたがたは黙していなさい」。",
+                questions: [
+                    "前に進む道が見えない「紅海」のような試練に直面したとき、恐れを手放して主を信頼するとはどのようなことでしょうか？",
+                    "主があなたやご家族のために「戦ってくださった」と感じた奇跡や助けの経験を振り返ってみましょう。"
+                ],
+                trivia: "背後からエジプト軍が迫り、目の前には海が広がる絶体絶命の状況で、モーセは民にまず静まって主の救いを見るよう命じました。その後、モーセが杖を差し伸べたときに海が分かれたように、信仰と行動の両方が奇跡を呼びます。"
+            },
+            {
+                day: 8,
+                reference: "出エジプト記 20:3",
+                theme: "十戒の第一の戒め",
+                text: "あなたはわたしのほかに、なにものをも神としてはならない。",
+                questions: [
+                    "現代の生活の中で、私たちの時間や心を奪い、「神よりも優先してしまいがちなもの」にはどのようなものがあるでしょうか？",
+                    "天の御父とイエス・キリストを人生の最優先（第一）に置くとき、他の責任や人間関係はどのように調和していきますか？"
+                ],
+                trivia: "シナイ山で与えられた十戒の最初の戒めは、すべての戒めの土台です。神を第一に愛し礼拝することは、私たちを束縛するためではなく、偽りの偶像や迷いから解放して真の自由を与えるための愛の律法です。"
+            },
+            {
+                day: 9,
+                reference: "出エジプト記 20:12",
+                theme: "父母を敬う戒め",
+                text: "あなたの父と母を敬え。これは、あなたの神、主が賜わる地で、あなたが長く生きるためである。",
+                questions: [
+                    "両親や先祖を「敬う」ために、今日あなたが言葉や行いで示せる具体的な感謝は何でしょうか？",
+                    "家族歴史（系図）を調べたり、先祖のために神殿の儀式を行ったりすることは、この戒めとどのように結びついていますか？"
+                ],
+                trivia: "十戒の中で「約束が伴う唯一の戒め」として知られています。両親を敬うことには、現世の親への感謝だけでなく、私たちの命を繋いでくれたすべての先祖への敬意と結び固めの精神が含まれています。"
+            },
+            {
+                day: 10,
+                reference: "レビ記 19:18",
+                theme: "隣人を自分のように愛する",
+                text: "あだを返してはならない。あなたの民の人々に恨みをいだいてはならない。あなた自身のようにあなたの隣人を愛さなければならない。わたしは主である。",
+                questions: [
+                    "意見が合わない人や傷つけられた相手に対しても、恨みを手放してキリストのような愛（慈愛）を抱くにはどうすればよいでしょうか？",
+                    "今あなたの周りで、温かな言葉やちょっとした助けを必要としている「隣人」は誰でしょうか？"
+                ],
+                trivia: "救い主イエス・キリストが「第二の重要な戒め」として引用された有名な教えは、実はこの旧約聖書のレビ記に記されています。神の聖約の民は、互いに許し合い愛し合うことで主の聖さを映し出すよう招かれています。"
+            },
+            {
+                day: 11,
+                reference: "申命記 6:5",
+                theme: "心を尽くして神を愛する",
+                text: "あなたは心をつくし、精神をつくし、力をつくして、あなたの神、主を愛さなければならない。",
+                questions: [
+                    "「心・精神・力」のすべてを尽くして神を愛するとは、毎日の祈りや聖文研究、奉仕においてどのような姿勢を指すと思いますか？",
+                    "家庭の中で、次の世代に主への愛を自然に伝えていくために大切にしたい習慣は何ですか？"
+                ],
+                trivia: "この聖句はユダヤ教で最も大切な祈り『シェマー（聞け、イスラエルよ）』の一部であり、キリストご自身も『律法の中で最も大切な第一の戒め』として挙げられました。続く6〜7節では、この言葉を子供たちに教え込むよう勧められています。"
+            },
+            {
+                day: 12,
+                reference: "ヨシュア記 1:8-9",
+                theme: "み言葉による勇気と主の臨在",
+                text: "この律法の書をあなたの口から離すことなく、昼も夜もそれを思い、そのうちにしるされていることを、ことごとく守らなければならない。そうするならば、あなたの道は栄え、あなたは勝利を得るであろう。わたしはあなたに命じたではないか。強く、また雄々しくあれ。あなたがどこへ行くにも、あなたの神、主が共におられるゆえ、恐れてはならない、おののいてはならない」。",
+                questions: [
+                    "毎日聖文を味わい、その教えを生活に当てはめることで、あなたの心にどのような平安と強さがもたらされましたか？",
+                    "新しい挑戦や不安な状況に直面するとき、「主が共におられる」という約束をどのように思い起こしますか？"
+                ],
+                trivia: "偉大な指導者モーセの後を継いだヨシュアは、大きな重圧の中にありました。主は彼に武器や戦略ではなく、まず『聖文を昼も夜も思い巡らすこと』と『主が共におられる信頼』を成功の鍵として授けられました。"
+            },
+            {
+                day: 13,
+                reference: "ヨシュア記 24:15",
+                theme: "わたしとわたしの家とは主に仕える",
+                text: "もし主に仕えることがあなたがたの気にいらないならば、あなたがたの先祖が川の向こうで仕えた神々でも、またはあなたがたが今住んでいる地のアモリびとの神々でも、あなたがたが仕える者を、きょう、選びなさい。ただし、わたしとわたしの家とは共に主に仕えます」。",
+                questions: [
+                    "世の中の価値観が変化する中で、あなたとあなたの家族が「主に仕える」と決意するために大切にしている選択は何ですか？",
+                    "選択の自由（意志の自由）を正しく使って毎日主を選び続けることで、家庭にどのような霊的な守りが生まれますか？"
+                ],
+                trivia: "生涯の終わりに近づいたヨシュアが、イスラエルの民に信仰の決断を迫った名演説の言葉です。他の人が何を選ぼうとも、自分と家族は主を選ぶという揺るぎない宣言は、世界中の末日聖徒の家庭で大切に飾られています。"
+            },
+            {
+                day: 14,
+                reference: "ルツ記 1:16",
+                theme: "ルツの忠誠と信仰の決意",
+                text: "ルツは言った、「あなたを捨て、あなたを離れて帰ることをわたしに勧めないでください。わたしはあなたの行かれる所へ行き、あなたの宿られる所に宿ります。あなたの民はわたしの民、あなたの神はわたしの神です。",
+                questions: [
+                    "ルツが故郷を離れて義母ナオミとイスラエルの神に従う決心をした姿から、真の改心と忠誠について何を学べますか？",
+                    "家族や友人、ワード・支部の会員と「互いの重荷を負い合い、共に歩む」ために、あなたができることは何でしょうか？"
+                ],
+                trivia: "モアブ人の女性であったルツは、その献身的な愛と信仰によってイスラエルの聖約の民に加わり、後にボアズと結婚してダビデ王の曽祖母となり、救い主イエス・キリストの系図に名を連ねる祝福を受けました。"
+            },
+            {
+                day: 15,
+                reference: "サムエル記上 16:7",
+                theme: "人は外貌を見、主は心を見る",
+                text: "しかし、主はサムエルに言われた、「あなたは顔かたちや、身のたけを見てはならない。わたしはすでにその人を捨てた。主の見る所は人とは異なる。人は外貌を見、主は心を見る」。",
+                questions: [
+                    "周囲の人の外見や肩書きではなく、主のようにその人の「心」や神聖な可能性を見るために、どのような祈りと努力ができますか？",
+                    "自分が他人の評価を気にしてしまうとき、「主は私の心を見てくださっている」という真理はどのような慰めになりますか？"
+                ],
+                trivia: "預言者サムエルが新しい王を選ぶためエッサイの息子たちを見たとき、立派な長男ではなく、羊飼いをしていた末っ子の少年ダビデが主に選ばれました。主は常に私たちの心の望みと誠実さを見ておられます。"
+            },
+            {
+                day: 16,
+                reference: "列王記上 19:11-12",
+                theme: "静かな細い声・御霊のささやき",
+                text: "主は言われた、「出て、山の上で主の前に立ちなさい」。その時主は通り過ぎられ、主の前に大きな強い風が吹いて山を裂き、岩を砕いた。しかし主は風の中におられなかった。風の後に地震があったが、地震の中にも主はおられなかった。地震の後に火があったが、火の中にも主はおられなかった。火の後に静かな細い声が聞えた。",
+                questions: [
+                    "忙しい日常の喧騒の中で、御霊の「静かな細い声」を聴くために、あなたはどのように静かな時間と場所を作っていますか？",
+                    "これまで、劇的な出来事ではなく穏やかな思いや平安を通して、神からの答えや導きを感じたのはどのような時でしたか？"
+                ],
+                trivia: "預言者エリヤが孤独と落胆の中で洞窟にいたとき、主は激しい嵐や地震ではなく、穏やかな「静かな細い声」を通して語りかけられました。聖霊は主に私たちの心と精神に静かな平安や思いを吹き込むことで導かれます。"
+            },
+            {
+                day: 17,
+                reference: "ヨブ記 19:25-26",
+                theme: "わたしをあがなう者は生きておられる",
+                text: "わたしは知る、わたしをあがなう者は生きておられ、後の日に必ず地の上に立たれる。わたしの皮がこのように滅ぼされたのち、わたしは肉を離れて神を見るであろう。",
+                questions: [
+                    "深い悲しみや理解しがたい試練の中にあっても、「わたしをあがなう者は生きておられる」という知識はどのように希望の錨（いかり）となりますか？",
+                    "キリストの贖いと復活によって、私たちが再び完全な肉体を得て神にお会いできるという約束は、死や別れに対する見方をどう変えますか？"
+                ],
+                trivia: "財産も子供も健康もすべてを失った義人ヨブが、苦難のどん底で放った力強い証です。旧約の時代から、預言者や義人たちは救い主の贖いと文字通りの復活を確信していました。"
+            },
+            {
+                day: 18,
+                reference: "詩篇 23:1-3",
+                theme: "主はわたしの牧者",
+                text: "主はわたしの牧者であって、わたしには乏しいことがない。主はわたしを緑の牧場に伏させ、いこいのみぎわに伴われる。主はわたしのたましいをいきかえらせ、み名のためにわたしを正しい道に導かれる。",
+                questions: [
+                    "良き牧者であるイエス・キリストが、あなたの「たましいをいきかえらせ」、安らぎを与えてくださったと感じる瞬間はどんな時ですか？",
+                    "牧者の声を知り、正しい道へと導かれるために、日々どのような方法で主の声に耳を傾けていますか？"
+                ],
+                trivia: "羊飼いであったダビデが詠んだ最も愛されている詩篇の一つです。羊は視力が弱く自分で身を守る術を持たないため、牧者の導きが不可欠です。イエスもご自身を『わたしはよい羊飼である』（ヨハネ10:11）と宣言されました。"
+            },
+            {
+                day: 19,
+                reference: "詩篇 24:3-4",
+                theme: "主の山に登るべき者（神殿への備え）",
+                text: "だれが主の山に登りうるか。だれがその聖所に立ちうるか。手が清く、心のいさぎよい者、そのたましいがむなしい事に望みをかけず、偽って誓わない者こそ、その人である。",
+                questions: [
+                    "「主の山（神殿）」にふさわしく参入するために、「清い手（正しい行い）」と「いさぎよい心（純粋な動機）」を保つうえで意識していることは何ですか？",
+                    "主の宮である神殿で過ごす時間は、あなたの人生にどのような霊的な力と視野をもたらしてくれますか？"
+                ],
+                trivia: "聖書において『主の山』や『聖所』は神殿を指します。現代でも神殿に参入する前には『神殿推薦状』の面接があり、詩篇24篇に記されたような神と人に対する誠実さと清さが問われます。"
+            },
+            {
+                day: 20,
+                reference: "詩篇 119:105",
+                theme: "み言葉はわが足のともしび",
+                text: "あなたのみ言葉はわが足のともしび、わが道の光です。",
+                questions: [
+                    "暗い夜道で足元を照らす小さなランプのように、聖文のたった一節が次の一歩を照らしてくれた経験はありますか？",
+                    "キリストの言葉（聖文や生ける預言者の言葉）を日々蓄えることで、迷いや誘惑からどのように守られますか？"
+                ],
+                trivia: "古代のオイルランプは遠くまで照らすサーチライトではなく、歩く人のすぐ足元を一歩分ずつ照らすものでした。神のみ言葉も、人生のすべてを一度に見せるのではなく、私たちが信仰をもって踏み出す次の一歩を確実に照らしてくれます。"
+            },
+            {
+                day: 21,
+                reference: "箴言 3:5-6",
+                theme: "心をつくして主に信頼せよ",
+                text: "心をつくして主に信頼せよ、自分の知識にたよってはならない。すべての道で主を認めよ、そうすれば、主はあなたの道をまっすぐにされる。",
+                questions: [
+                    "自分の知識や計画だけでは解決できない問題に直面したとき、「心をつくして主に信頼する」ためにどのような行動をとりますか？",
+                    "日々の小さな決断から大きな人生の岐路まで、「すべての道で主を認める」とは具体的にどのような習慣でしょうか？"
+                ],
+                trivia: "知恵の書である箴言の中でも、世界中の聖徒に最も暗唱されている聖句の一つです。自分の限られた視野ではなく、すべてをご存じの天の御父の知恵に委ねるとき、主は私たちの人生の道を整えてくださいます。"
+            },
+            {
+                day: 22,
+                reference: "伝道の書 12:13",
+                theme: "神を恐れ、その命令を守る",
+                text: "事の帰する所は、すべて言われた。すなわち、神を恐れ、その命令を守れ。これはすべての人の本分である。",
+                questions: [
+                    "世の中の多くの目標や忙しさの中で、「神を敬い、その戒めを守る」ことを人生の中心に据えるとき、心はどのようにシンプルで平安になりますか？",
+                    "戒めを守ることは単なる義務ではなく、天の御父への愛と喜びの表現であることをどのように実感していますか？"
+                ],
+                trivia: "伝道の書は人生の様々な経験や虚しさを探求した末に、この明快な結論にたどり着きます。ここでの「神を恐れる」とは恐怖ではなく、神に対する深い畏敬の念と愛を意味しています。"
+            },
+            {
+                day: 23,
+                reference: "イザヤ書 1:18",
+                theme: "悔い改めとキリストの贖罪",
+                text: "主は言われる、「さあ、われわれは互に論じよう。たといあなたがたの罪は緋のようであっても、雪のように白くなるのだ。紅のように赤くても、羊の毛のようになるのだ」。",
+                questions: [
+                    "どんなに深い過ちや後悔であっても、救い主の贖罪と心からの悔い改めによって「雪のように白く」清められるという約束は、あなたにどのような希望を与えますか？",
+                    "毎週の聖餐の儀式でバプテスマの聖約を新たにするとき、この聖句の約束をどのように感じることができますか？"
+                ],
+                trivia: "古代の緋色の染料は布の繊維の奥まで深く染み込み、人間には決して洗い落とせない色の象徴でした。しかし救い主イエス・キリストの無限の贖いの恵みは、私たちの罪の染みを完全に清め、新たな者へと変える力を持っています。"
+            },
+            {
+                day: 24,
+                reference: "イザヤ書 7:14",
+                theme: "インマヌエル（神われらと共におられる）",
+                text: "それゆえ、主はみずから一つのしるしをあなたがたに与えられる。見よ、おとめがみごもって男の子を産む。その名はインマヌエルととなえられる。",
+                questions: [
+                    "救い主が「インマヌエル（神われらと共におられる）」と呼ばれているように、あなたが孤独や重荷を感じるとき、主が共におられることをどのように実感できますか？",
+                    "クリスマスの季節に、この旧約の預言の成就を祝うことは、イエス・キリストへの信仰をどのように強めますか？"
+                ],
+                trivia: "イエス・キリストの誕生より約700年も前に、預言者イザヤが処女降誕を預言した言葉です。『インマヌエル』はヘブライ語で「神が私たちと共におられる」を意味し、神の御子が私たちの苦しみを分かち合うため地上に来られたことを表しています。"
+            },
+            {
+                day: 25,
+                reference: "イザヤ書 9:6",
+                theme: "平和の君の誕生（クリスマス）",
+                text: "ひとりのみどりごがわれわれのために生れた、ひとりの男の子がわれわれに与えられた。まつりごとはその肩にあり、その名は「霊妙なる議士、大能の神、とこしえの父、平和の君」ととなえられる。",
+                questions: [
+                    "イザヤが挙げた救い主の4つの称号（霊妙なる議士、大能の神、とこしえの父、平和の君）の中で、今のあなたの心に最も響く御名はどれですか？",
+                    "『平和の君』であられるイエス・キリストの平安を、今日あなたの家庭や周囲の人々に分かち合うために何ができるでしょうか？"
+                ],
+                trivia: "ヘンデルのオラトリオ『メサイア』でも有名な、キリスト降誕を告げる最も荘厳な預言です。『とこしえの父』とは、私たちがキリストの贖罪と聖約を通して霊的に新しく生まれ変わる（霊の息子・娘となる）ことから与えられた称号です。"
+            },
+            {
+                day: 26,
+                reference: "イザヤ書 53:4-5",
+                theme: "メシヤの苦しみと贖い",
+                text: "まことに彼はわれわれの病を負い、われわれの悲しみをになった。しかるに、われわれは思った、彼は打たれ、神にたたかれ、苦しめられたのだと。しかし彼はわれわれのとがのために傷つけられ、われわれの不義のために砕かれたのだ。彼はみずから懲らしめをうけて、われわれに平安を与え、その打たれた傷によって、われわれはいやされたのだ。",
+                questions: [
+                    "救い主が私たちの罪だけでなく「病や悲しみ」までも負ってくださったと知ることは、苦しみの中にあるときどのような助けになりますか？",
+                    "キリストが私たちのために支払ってくださった大きな犠牲を思うとき、日々どのように主に感謝を表したいと感じますか？"
+                ],
+                trivia: "イザヤ書53章は、ゲツセマネの園と十字架における救い主の苦しみを驚くほど詳細に預言しています。モルモン書（モーサヤ書14章）でも預言者アビナダイがこの章全体を引用し、キリストの贖いの完全さを証しました。"
+            },
+            {
+                day: 27,
+                reference: "イザヤ書 55:8-9",
+                theme: "主の思いは人の思いよりも高い",
+                text: "わが思いは、あなたがたの思いとは異なり、わが道は、あなたがたの道とは異なっていると主は言われる。天が地よりも高いように、わが道は、あなたがたの道よりも高く、わが思いは、あなたがたの思いよりも高い。",
+                questions: [
+                    "自分の期待通りにいかなかった出来事が、後になって「神のより高い計画」による祝福だったと気づいた経験はありますか？",
+                    "すべてを見通しておられる天の御父のタイミングと知恵に信頼して忍耐するために、どのような祈りが助けになりますか？"
+                ],
+                trivia: "私たちは目の前の限られた時間軸で物事を判断しがちですが、永遠の視点をお持ちの天の御父は、私たちの永遠の幸福にとって最善の道をご存じです。この真理を受け入れることで、試練の中でも心の平安を保つことができます。"
+            },
+            {
+                day: 28,
+                reference: "エレミヤ書 1:5",
+                theme: "前世における神との関わりと使命",
+                text: "「わたしはあなたをまだ母の胎に造らないさきに、あなたを知り、あなたがまだ生れないさきに、あなたを聖別し、あなたを諸国民の預言者に立てた」。",
+                questions: [
+                    "私たちもエレミヤのように、この世に生まれる前の『前世』において天の御父に知られ、愛されていたという教えは、自分の価値や人生の目的をどのように照らしますか？",
+                    "現代のあなたに託されている神聖な召しや責任（家族、教会、地域での役割）を、主の助けを借りてどのように果たしていけるでしょうか？"
+                ],
+                trivia: "この聖句は、私たちが誕生する前から天の御父の霊の子供として存在し、個人の特質を持っていた『前世の生活』を示す重要な聖書の証拠です。多くの人々が前世で特定の使命のために予任されました。"
+            },
+            {
+                day: 29,
+                reference: "エゼキエル書 37:16-17",
+                theme: "ユダの木とヨセフの木（聖書とモルモン書）",
+                text: "「人の子よ、あなたは一本の木を取り、その上に『ユダと、これに伴うイスラエルの人々のために』と書きしるしなさい。また他の木を取り、その上に『エフライムの木、すなわちヨセフと、これに伴うイスラエルの全家とのために』と書きしるしなさい。そして、これらを互につなぎ合わせて一本の木とし、あなたの手の中で一つとなるようにしなさい。",
+                questions: [
+                    "『ユダの木（聖書）』と『ヨセフの木（モルモン書）』が一つとなってイエス・キリストを証していることは、あなたの福音への理解と証をどのように強めていますか？",
+                    "これら二つの聖典を合わせて学ぶことで、救い主の教えがより明確になったと感じる点は何ですか？"
+                ],
+                trivia: "古代の『木』とは書物を巻きつける巻物の木軸（あるいは書き板）を指します。ユダ族の記録である『聖書』と、ヨセフ（エフライム・マナセ）の子孫の記録である『モルモン書』が末日に一つに結び合わされ、キリストの証となることを預言した聖句です。"
+            },
+            {
+                day: 30,
+                reference: "ダニエル書 2:44",
+                theme: "末日に立てられる神の王国",
+                text: "それらの王たちの世に、天の神は一つの国を立てられます。これはいつまでも滅びることがなく、その主権は他の民にわたされず、かえってこれらのもろもろの国を打ち破って滅ぼし、いつまでも立つでしょう。",
+                questions: [
+                    "末日聖徒イエス・キリスト教会が、この預言にある通り人手によらず山から切り出された石のように全世界に広がっているのを見て、どのような証を感じますか？",
+                    "永遠に滅びることのない神の王国の建設に、あなたは自分の賜物や証を通してどのように参加することができますか？"
+                ],
+                trivia: "バビロンのネブカデネザル王が見た巨大な像の夢を、預言者ダニエルが解き明かした場面です。人間の手によらず切り出された石（末日に回復された主の教会と福音）が転がり出て、やがて全地に満ちるという、現代における福音の回復の預言です。"
+            },
+            {
+                day: 31,
+                reference: "マラキ書 4:5-6",
+                theme: "エリヤの来臨と家族の結び固め",
+                text: "見よ、主の大いなる恐るべき日が来る前に、わたしは預言者エリヤをあなたがたにつかわす。彼は父の心をその子供たちに向けさせ、子供たちの心をその父に向けさせる。これはわたしが来て、のろいをもってこの国を撃つことのないためである」。",
+                questions: [
+                    "1年の締めくくりである今日、あなたの心を先祖や家族へと向けるために、新年に向けてどのような目標を立てたいですか？",
+                    "神殿の結び固めの力によって、家族が永遠に結ばれるという福音の喜びを、誰と分かち合いたいと思いますか？"
+                ],
+                trivia: "旧約聖書の最後を締めくくるこの重要な預言は、1836年4月3日にカートランド神殿で預言者エリヤがジョセフ・スミスとオリバー・カウドリに現れ、結び固めの鍵を授けたことによって文字通り成就しました。この鍵により、神殿事業と家族歴史活動が世界中で進められています。"
+            }
+        ];
+
+        // 状態管理
+        const STORAGE_KEY = 'ot_advent_calendar_opened_days_v1';
+        let openedDays = new Set();
+        let currentModalDay = null;
+
+        // 今日の日付（12月であればその日を取得）
+        const today = new Date();
+        const isDecember = today.getMonth() === 11; // 0-indexed: 11 = 12月
+        const currentDayOfMonth = isDecember ? today.getDate() : null;
+
+        // DOM要素
+        const calendarGrid = document.getElementById('calendar-grid');
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const modal = document.getElementById('scripture-modal');
+        const modalDayBadge = document.getElementById('modal-day-badge');
+        const modalThemeTag = document.getElementById('modal-theme-tag');
+        const modalReference = document.getElementById('modal-reference');
+        const modalScriptureText = document.getElementById('modal-scripture-text');
+        const modalQuestions = document.getElementById('modal-questions');
+        const modalTrivia = document.getElementById('modal-trivia');
+        const btnPrevDay = document.getElementById('btn-prev-day');
+        const btnNextDay = document.getElementById('btn-next-day');
+        const btnCopyScripture = document.getElementById('btn-copy-scripture');
+        const copyLabel = document.getElementById('copy-label');
+
+        // ローカルストレージから状態を読み込み
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        openedDays = new Set(parsed);
+                    }
+                }
+            } catch (e) {
+                console.error('保存データの読み込みに失敗しました:', e);
+            }
+        }
+
+        // ローカルストレージへ状態を保存
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(openedDays)));
+            } catch (e) {
+                console.error('データの保存に失敗しました:', e);
+            }
+        }
+
+        // 進捗バーの更新
+        function updateProgress() {
+            const count = openedDays.size;
+            const total = scriptureData.length;
+            const percentage = Math.round((count / total) * 100);
+            progressText.textContent = `${count} / ${total}`;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        // カレンダーカードの描画
+        function renderCalendar() {
+            calendarGrid.innerHTML = '';
+
+            scriptureData.forEach((item) => {
+                const isOpened = openedDays.has(item.day);
+                const isToday = currentDayOfMonth === item.day;
+                const isChristmas = item.day === 25;
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.dataset.day = item.day;
+
+                // カードのスタイル組み立て（未開封 / 開封済み / 今日 / クリスマス）
+                let baseClasses = 'calendar-card relative flex flex-col justify-between p-3.5 sm:p-4 rounded-2xl border text-left cursor-pointer min-h-[118px] sm:min-h-[132px] overflow-hidden group ';
+                
+                if (isOpened) {
+                    baseClasses += 'bg-royal/45 border-gold/30 text-parchment/85 ';
+                } else {
+                    baseClasses += 'bg-gradient-to-br from-royal/95 to-midnight/95 border-gold/55 text-parchment shadow-lg ';
+                }
+
+                if (isToday) {
+                    baseClasses += 'ring-2 ring-gold shadow-gold-glow ';
+                }
+
+                card.className = baseClasses;
+
+                // 上段：日付とステータスアイコン
+                const topRow = document.createElement('div');
+                topRow.className = 'flex items-center justify-between w-full mb-2';
+
+                const dayNumber = document.createElement('span');
+                dayNumber.className = `font-serif text-2xl sm:text-3xl font-bold leading-none ${
+                    isChristmas ? 'text-gold-light' : (isOpened ? 'text-gold/80' : 'text-gold')
+                }`;
+                dayNumber.textContent = item.day;
+
+                const statusArea = document.createElement('div');
+                statusArea.className = 'flex items-center gap-1';
+
+                if (isToday) {
+                    const todayBadge = document.createElement('span');
+                    todayBadge.className = 'px-1.5 py-0.5 text-[10px] font-bold bg-gold text-midnight rounded';
+                    todayBadge.textContent = '今日';
+                    statusArea.appendChild(todayBadge);
+                }
+
+                if (isOpened) {
+                    // 開封済みチェックアイコン
+                    statusArea.innerHTML += `
+                        <span class="w-5 h-5 rounded-full bg-gold/20 text-gold flex items-center justify-center" title="学び済み">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </span>
+                    `;
+                } else {
+                    // 未開封の星・輝きアイコン
+                    statusArea.innerHTML += `
+                        <span class="text-gold/60 group-hover:text-gold transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                            </svg>
+                        </span>
+                    `;
+                }
+
+                topRow.appendChild(dayNumber);
+                topRow.appendChild(statusArea);
+
+                // 下段：聖句参照箇所（表面に表示）
+                const bottomRow = document.createElement('div');
+                bottomRow.className = 'w-full mt-auto';
+
+                const refText = document.createElement('p');
+                refText.className = `font-serif text-sm sm:text-base font-semibold leading-snug tracking-wide ${
+                    isOpened ? 'text-parchment/80' : 'text-gold-light group-hover:text-white'
+                } transition-colors`;
+                refText.textContent = item.reference;
+
+                const subTheme = document.createElement('p');
+                subTheme.className = 'text-[11px] text-parchment/50 truncate mt-0.5';
+                subTheme.textContent = item.theme;
+
+                bottomRow.appendChild(refText);
+                bottomRow.appendChild(subTheme);
+
+                // 装飾用の薄い背景透かし番号
+                const watermark = document.createElement('span');
+                watermark.className = 'pointer-events-none absolute -right-2 -bottom-4 font-serif text-6xl font-bold text-white/[0.03] select-none';
+                watermark.textContent = item.day;
+
+                card.appendChild(watermark);
+                card.appendChild(topRow);
+                card.appendChild(bottomRow);
+
+                // クリックイベント
+                card.addEventListener('click', () => {
+                    card.classList.add('card-opening');
+                    setTimeout(() => {
+                        card.classList.remove('card-opening');
+                        openModal(item.day);
+                    }, 180);
+                });
+
+                calendarGrid.appendChild(card);
+            });
+
+            updateProgress();
+        }
+
+        // モーダルを開く
+        function openModal(day) {
+            const item = scriptureData.find(d => d.day === day);
+            if (!item) return;
+
+            currentModalDay = day;
+
+            // 開封済みとして記録
+            if (!openedDays.has(day)) {
+                openedDays.add(day);
+                saveState();
+                renderCalendar();
+            }
+
+            // モーダル内容をセット
+            modalDayBadge.textContent = `12月${item.day}日`;
+            modalThemeTag.textContent = item.theme;
+            modalReference.textContent = item.reference;
+            modalScriptureText.textContent = `「${item.text}」`;
+
+            // 質問リストを生成
+            modalQuestions.innerHTML = '';
+            item.questions.forEach(q => {
+                const li = document.createElement('li');
+                li.textContent = q;
+                modalQuestions.appendChild(li);
+            });
+
+            // 豆知識をセット
+            modalTrivia.textContent = item.trivia;
+
+            // 前後ボタンの状態
+            btnPrevDay.disabled = day <= 1;
+            btnNextDay.disabled = day >= 31;
+
+            // コピー表示リセット
+            copyLabel.textContent = 'コピー';
+
+            // モーダル表示
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // モーダルを閉じる
+        function closeModal() {
+            modal.classList.remove('active');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            currentModalDay = null;
+        }
+
+        // カスタム確認ダイアログ
+        function showConfirm(message, onConfirm) {
+            const confirmModal = document.getElementById('confirm-modal');
+            const confirmMessage = document.getElementById('confirm-message');
+            const confirmOk = document.getElementById('confirm-ok');
+            const confirmCancel = document.getElementById('confirm-cancel');
+
+            confirmMessage.textContent = message;
+            confirmModal.classList.add('active');
+
+            const cleanup = () => {
+                confirmModal.classList.remove('active');
+                confirmOk.removeEventListener('click', handleOk);
+                confirmCancel.removeEventListener('click', handleCancel);
+            };
+
+            const handleOk = () => {
+                cleanup();
+                onConfirm();
+            };
+
+            const handleCancel = () => {
+                cleanup();
+            };
+
+            confirmOk.addEventListener('click', handleOk);
+            confirmCancel.addEventListener('click', handleCancel);
+        }
+
+        // イベントリスナー設定
+        document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+        document.getElementById('btn-modal-done').addEventListener('click', closeModal);
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        btnPrevDay.addEventListener('click', () => {
+            if (currentModalDay > 1) openModal(currentModalDay - 1);
+        });
+
+        btnNextDay.addEventListener('click', () => {
+            if (currentModalDay < 31) openModal(currentModalDay + 1);
+        });
+
+        // キーボード操作（Escで閉じる、左右矢印で日移動）
+        document.addEventListener('keydown', (e) => {
+            if (!modal.classList.contains('active')) return;
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'ArrowLeft' && currentModalDay > 1) openModal(currentModalDay - 1);
+            if (e.key === 'ArrowRight' && currentModalDay < 31) openModal(currentModalDay + 1);
+        });
+
+        // 聖句コピー機能（iFrame互換のexecCommand使用）
+        btnCopyScripture.addEventListener('click', () => {
+            const item = scriptureData.find(d => d.day === currentModalDay);
+            if (!item) return;
+
+            const copyText = `${item.reference}（口語訳）\n「${item.text}」`;
+            const textarea = document.createElement('textarea');
+            textarea.value = copyText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                copyLabel.textContent = 'コピー完了！';
+                setTimeout(() => {
+                    copyLabel.textContent = 'コピー';
+                }, 2000);
+            } catch (err) {
+                console.error('コピーに失敗しました', err);
+            }
+            document.body.removeChild(textarea);
+        });
+
+        // すべて開封済みにする
+        document.getElementById('btn-open-all').addEventListener('click', () => {
+            showConfirm('31日分すべてを「学び済み」にしますか？', () => {
+                scriptureData.forEach(item => openedDays.add(item.day));
+                saveState();
+                renderCalendar();
+            });
+        });
+
+        // リセット
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            showConfirm('学びの記録（開封状態）をすべてリセットしますか？', () => {
+                openedDays.clear();
+                saveState();
+                renderCalendar();
+            });
+        });
+
+        /**
+         * 背景パーティクル演出（星空のきらめきと静かに舞う雪・光の粒）
+         */
+        function initParticles() {
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            class Particle {
+                constructor() {
+                    this.reset(true);
+                }
+
+                reset(initial = false) {
+                    this.x = Math.random() * width;
+                    this.y = initial ? Math.random() * height : -10;
+                    this.radius = Math.random() * 2 + 0.6;
+                    this.speedY = Math.random() * 0.35 + 0.1;
+                    this.speedX = (Math.random() - 0.5) * 0.25;
+                    this.isGold = Math.random() > 0.65;
+                    this.alpha = Math.random() * 0.5 + 0.2;
+                    this.twinkleSpeed = Math.random() * 0.015 + 0.005;
+                    this.twinklePhase = Math.random() * Math.PI * 2;
+                }
+
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX;
+                    this.twinklePhase += this.twinkleSpeed;
+
+                    if (this.y > height + 10 || this.x < -10 || this.x > width + 10) {
+                        this.reset();
+                    }
+                }
+
+                draw() {
+                    const currentAlpha = this.alpha * (0.6 + 0.4 * Math.sin(this.twinklePhase));
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    if (this.isGold) {
+                        ctx.fillStyle = `rgba(243, 229, 171, ${currentAlpha})`;
+                    } else {
+                        ctx.fillStyle = `rgba(255, 255, 255, ${currentAlpha * 0.85})`;
+                    }
+                    ctx.fill();
+                }
+            }
+
+            function setup() {
+                resize();
+                const count = Math.min(Math.floor((width * height) / 14000), 90);
+                particles = [];
+                for (let i = 0; i < count; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', setup);
+            setup();
+            animate();
+        }
+
+        // 初期化実行
+        window.onload = function() {
+            loadState();
+            renderCalendar();
+            initParticles();
+        };
+    </script>
+</body>
+</html>
