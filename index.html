@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>旧約聖書マスター聖句</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+            serif: ['"Noto Serif JP"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* どの端末でも不自然な改行・文字切れが起きない日本語組版 */
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      word-break: normal;
+      overflow-wrap: anywhere;
+      line-break: strict;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .scripture-body {
+      font-family: 'Noto Serif JP', serif;
+      word-break: normal;
+      overflow-wrap: anywhere;
+      line-break: strict;
+    }
+
+    .natural-prose {
+      white-space: normal;
+      word-break: normal;
+      overflow-wrap: anywhere;
+      line-break: strict;
+    }
+
+    /* タイルのホバー・タップ時の立体感 */
+    .tile-card {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.2s ease,
+                  background-color 0.2s ease;
+    }
+    .tile-card:hover {
+      transform: translateY(-2px);
+    }
+    .tile-card:active {
+      transform: scale(0.97);
+    }
+
+    .memorized-glow-dark {
+      box-shadow: 0 4px 20px -4px rgba(245, 158, 11, 0.28);
+    }
+    .memorized-glow-light {
+      box-shadow: 0 4px 16px -4px rgba(217, 119, 6, 0.22);
+    }
+
+    /* 虫食い単語のスタイル */
+    .cloze-blank {
+      display: inline-block;
+      min-width: 3rem;
+      padding: 0 0.4rem;
+      margin: 0 0.15rem;
+      border-bottom: 2px dashed currentColor;
+      border-radius: 0.25rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      user-select: none;
+    }
+
+    /* スクロールバー調整 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-amber-500/30">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-950/90 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4">
+      <!-- 1行目: タイトル（見切れ防止）とテーマ切替ボタン -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 flex-1">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug">
+            旧約聖書マスター聖句
+          </h1>
+        </div>
+
+        <!-- テーマ切替ボタン -->
+        <button
+          id="btn-theme-toggle"
+          type="button"
+          aria-label="ダークモードとライトモードの切り替え"
+          class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors shrink-0"
+        >
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+          <span class="hidden sm:inline dark:hidden">ダーク</span>
+          <span class="hidden sm:dark:inline">ライト</span>
+        </button>
+      </div>
+
+      <!-- 2行目: 進捗バー・ランク -->
+      <div class="mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-800/60 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3 flex-1 min-w-[220px]">
+          <span id="rank-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
+            <span>🌱</span>
+            <span id="rank-label">探究者</span>
+          </span>
+          <div class="flex-1 max-w-xs">
+            <div class="flex justify-between text-xs font-medium mb-1 text-slate-600 dark:text-slate-400">
+              <span>達成度</span>
+              <span id="progress-text" class="font-bold text-slate-900 dark:text-white">0 / 25 暗記完了</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-amber-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3行目（操作ボタン群：ランダムクイズを改行配置） -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-random-quiz"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 border border-amber-500/35 transition-all"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3" />
+            </svg>
+            <span>ランダムクイズ</span>
+          </button>
+
+          <button
+            id="btn-filter-unmemorized"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors"
+          >
+            未暗記のみ
+          </button>
+
+          <button
+            id="btn-open-reset"
+            type="button"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 border border-rose-500/20 transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span>リセット</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 25聖句タイルグリッド -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div id="scripture-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+  </main>
+
+  <!-- 聖句詳細モーダル -->
+  <div
+    id="scripture-modal"
+    class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <!-- モーダルヘッダー -->
+      <div class="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/95 shrink-0">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span id="modal-number" class="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shrink-0">
+            01
+          </span>
+          <h2 id="modal-reference" class="text-sm sm:text-xl font-bold text-slate-900 dark:text-white leading-tight">
+            モーセ 1：39
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <a
+            id="modal-official-link"
+            href="https://www.churchofjesuschrist.org/study/scriptures/ot?lang=jpn"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-200/75 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300/75 dark:hover:bg-slate-700 transition-colors"
+          >
+            <span>聖典を開く</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+            </svg>
+          </a>
+          <button
+            id="btn-close-modal"
+            type="button"
+            aria-label="閉じる"
+            class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- モーダル本体 -->
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- 聖句本文 & 虫食い練習 -->
+        <section class="rounded-2xl p-4 sm:p-5 bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-bold tracking-wider uppercase text-amber-600 dark:text-amber-400">
+              聖句本文
+            </span>
+            <div class="inline-flex rounded-lg p-0.5 bg-slate-200/80 dark:bg-slate-800">
+              <button
+                id="mode-full"
+                type="button"
+                class="px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all"
+              >
+                全文表示
+              </button>
+              <button
+                id="mode-cloze"
+                type="button"
+                class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all"
+              >
+                虫食い練習
+              </button>
+            </div>
+          </div>
+          <div class="max-h-60 sm:max-h-72 overflow-y-auto pr-1">
+            <p id="modal-scripture-text" class="scripture-body text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-100"></p>
+          </div>
+          <p id="cloze-hint" class="hidden mt-2.5 text-xs text-slate-500 dark:text-slate-400">
+            ※ 空欄をタップすると答えが表示されます（もう一度タップで隠せます）
+          </p>
+        </section>
+
+        <!-- 深く考えるための質問 -->
+        <section class="rounded-2xl p-4 sm:p-5 bg-indigo-50/70 dark:bg-indigo-950/25 border border-indigo-200/70 dark:border-indigo-800/40">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-bold shrink-0">
+              Q
+            </span>
+            <h3 class="text-sm font-bold text-indigo-950 dark:text-indigo-200">
+              深く考えるための質問
+            </h3>
+          </div>
+          <p id="modal-question" class="natural-prose text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300"></p>
+        </section>
+
+        <!-- 聖句の背景・豆知識 -->
+        <section class="rounded-2xl p-4 sm:p-5 bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold shrink-0">
+              💡
+            </span>
+            <h3 class="text-sm font-bold text-amber-950 dark:text-amber-200">
+              聖句の背景・豆知識
+            </h3>
+          </div>
+          <p id="modal-trivia" class="natural-prose text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300"></p>
+        </section>
+
+        <!-- 自由メモ欄 -->
+        <section class="rounded-2xl p-4 sm:p-5 bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <label for="modal-memo" class="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-200">
+              <span>✏️ 自由メモ欄</span>
+            </label>
+            <span id="memo-status" class="text-xs font-medium text-emerald-600 dark:text-emerald-400 opacity-0 transition-opacity duration-300">
+              保存済み
+            </span>
+          </div>
+          <textarea
+            id="modal-memo"
+            rows="3"
+            placeholder="この聖句から感じたことや、暗記のコツなどを自由に書き留められます..."
+            class="w-full rounded-xl p-3 text-sm bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all resize-y"
+          ></textarea>
+        </section>
+      </div>
+
+      <!-- モーダルフッター -->
+      <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/95 dark:bg-slate-900/95 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+        <button
+          id="btn-prev-scripture"
+          type="button"
+          class="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-200/75 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300/75 dark:hover:bg-slate-700 transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          </svg>
+          <span>前へ</span>
+        </button>
+
+        <button
+          id="btn-toggle-memorized"
+          type="button"
+          class="flex-1 max-w-xs inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm"
+        ></button>
+
+        <button
+          id="btn-next-scripture"
+          type="button"
+          class="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-200/75 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300/75 dark:hover:bg-slate-700 transition-colors"
+        >
+          <span>次へ</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ランダムクイズモーダル -->
+  <div
+    id="quiz-modal"
+    class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🎯</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            聖句箇所当てクイズ
+          </h2>
+        </div>
+        <button
+          id="btn-close-quiz"
+          type="button"
+          class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+          次の聖句はどの箇所に記されているでしょうか？
+        </p>
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 max-h-48 overflow-y-auto">
+          <p id="quiz-question-text" class="scripture-body text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100"></p>
+        </div>
+
+        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <div id="quiz-feedback" class="hidden p-3.5 rounded-xl text-sm font-medium natural-prose"></div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button
+            id="btn-next-quiz"
+            type="button"
+            class="px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white transition-colors"
+          >
+            次の問題へ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- リセット確認モーダル -->
+  <div
+    id="reset-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+        進捗をリセットしますか？
+      </h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed natural-prose">
+        暗記完了のチェック状態をすべて初期状態（0 / 25）に戻します。自由メモ欄の内容を残すかどうかも選べます。
+      </p>
+      <label class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+        <input id="reset-clear-memos" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
+        <span>自由メモ欄の内容もすべて消去する</span>
+      </label>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button
+          id="btn-cancel-reset"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+        >
+          キャンセル
+        </button>
+        <button
+          id="btn-confirm-reset"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white transition-colors"
+        >
+          リセット実行
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPTURES = [
+      {
+        id: 1,
+        reference: "モーセ 1：39",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/pgp/moses/1.39?lang=jpn#p39",
+        text: "見よ，人の不死不滅と永遠の命をもたらすこと，これがわたしの業であり，わたしの栄光である。",
+        clozeWords: ["不死不滅", "永遠の命", "業", "栄光"],
+        question: "天の御父の「業と栄光」が私たちの不死不滅と永遠の命をもたらすことであると知るとき、日々の選択や試練に対する見方はどのように変わりますか？",
+        trivia: "「不死不滅」はイエス・キリストの贖いによってすべての人に無条件で与えられる復活を指し、「永遠の命」は神のようになり、神とともに家族として住む最高の祝福を指します。"
+      },
+      {
+        id: 2,
+        reference: "モーセ 7：18",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/pgp/moses/7.18?lang=jpn#p18",
+        text: "そして，主は御自分の民をシオンと呼ばれた。彼らが心を一つにし，思いを一つにして，義のうちに生活し，彼らの中に貧しい者がいなかったからである。",
+        clozeWords: ["シオン", "心を一つ", "思いを一つ", "義", "貧しい者"],
+        question: "あなたの家庭やワード・支部、あるいは友人関係の中で「心を一つにし、思いを一つにする」ために、今日できる小さな行動は何でしょうか？",
+        trivia: "預言者エノクが築いたシオンの町は、霊的・物質的な一致の模範です。末日におけるシオンの建設も、同じように「心の純粋さ」と「愛による一致」を土台としています。"
+      },
+      {
+        id: 3,
+        reference: "アブラハム 3：22－23",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/pgp/abr/3.22-23?lang=jpn#p22",
+        text: "22 さて，主はわたしアブラハムに，この世が存在する前に組織された英知を示された。これらの英知の中には，高潔で偉大な者が多くいた。\n23 そして，神はこれらの魂が善であるのをご覧になって，彼らの真ん中に立ち，『わたしはこれらの者をわたしの支配者にしよう』と言われた。神は多くの霊の真ん中に立っておられたが，彼らが善であるのをご覧になったのである。そして，神はわたしに，『アブラハムよ，あなたは彼らのうちの一人である。あなたは生まれる前に選ばれたのである』と言われた。",
+        clozeWords: ["英知", "高潔で偉大", "支配者", "生まれる前"],
+        question: "あなたがこの地上に生まれる前に、すでに神から愛され、特別な使命のために予任されていたことを思い出すと、どのような勇気が湧いてきますか？",
+        trivia: "前世での「予任」は、特定の行動を強制する予定説ではなく、私たちがこの世で多くの人々に祝福をもたらす機会と責任を与えられていることを示す教義です。"
+      },
+      {
+        id: 4,
+        reference: "創世 1：26－27",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/gen/1.26-27?lang=jpn#p26",
+        text: "26 神はまた言われた，「われわれのかたちに，われわれにかたどって人を造り，これに海の魚と，空の鳥と，家畜と，地のすべての獣と，地のすべての這うものとを治めさせよう」。\n27 神は自分のかたちに人を創造された。すなわち，神のかたちに創造し，男と女とに創造された。",
+        clozeWords: ["かたち", "創造", "男と女"],
+        question: "自分自身や周りのすべての人が「神のかたち」に創造された神の子供であるという真理は、他者への接し方にどのような影響を与えますか？",
+        trivia: "「われわれのかたちに」という複数形の表現は、天の御父と御子イエス・キリストがともに創造の業に携わられたこと、そして私たちが文字通り神の霊の子供であることを示しています。"
+      },
+      {
+        id: 5,
+        reference: "創世 2：24",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/gen/2.24?lang=jpn#p24",
+        text: "それゆえ，人はその父と母を離れて，妻と結び合い，一体となるのである。",
+        clozeWords: ["父と母", "結び合い", "一体"],
+        question: "結婚において夫婦が「一体となる」ためには、どのような努力やキリストのような特質が大切だと思いますか？",
+        trivia: "神殿における日の栄えの結婚の聖約は、この聖句の教えを永遠の視点へと広げ、夫婦と家族の結びつきが死を超えて続くことを約束しています。"
+      },
+      {
+        id: 6,
+        reference: "創世 39：9",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/gen/39.9?lang=jpn#p9",
+        text: "この家にはわたしよりも大きい者はありません。また主人はあなた以外には，なに一つわたしに禁じていません。あなたは主人の妻だからです。どうしてわたしはこの大きな悪を行って，神に罪を犯すことができましょうか」。",
+        clozeWords: ["大きな悪", "神に罪を犯す"],
+        question: "誰も見ていない状況でも誘惑を退けるために、ヨセフのように「神との関係」を第一に考えるにはどうすればよいでしょうか？",
+        trivia: "エジプトのヨセフは、誘惑の場で議論して長居するのではなく「外へ逃げ去った」（創世39：12）ことで、純潔の律法を守る模範を示しました。"
+      },
+      {
+        id: 7,
+        reference: "出エジプト 19：5－6",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/ex/19.5-6?lang=jpn#p5",
+        text: "5 それゆえ，もしあなたがたが，まことにわたしの声に聞き従い，わたしの契約を守るならば，あなたがたはすべての民にまさって，わたしの宝となるであろう。全地はわたしの所有だからである。\n6 あなたがたはわたしに対して祭司の国となり，聖なる国民となるであろう』。これがあなたのイスラエルの人々に語るべき言葉である」。",
+        clozeWords: ["契約", "わたしの宝", "祭司の国", "聖なる国民"],
+        question: "神と交わした聖約（バプテスマや神殿の聖約）を守るとき、私たちが神にとって「宝」となるのはなぜでしょうか？",
+        trivia: "ヘブル語の「宝（セグッラー）」は、王が個人的に大切に保管する特別な財産を意味し、聖約の民に対する主の深い愛と保護を表しています。"
+      },
+      {
+        id: 8,
+        reference: "出エジプト 20：3－17",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/ex/20.3-17?lang=jpn#p3",
+        text: "3 あなたはわたしのほかに，なにものをも神としてはならない。\n4 あなたは自分のために，刻んだ像を造ってはならない。……\n7 あなたは，あなたの神，主の名を，みだりに唱えてはならない。……\n8 安息日を覚えて，これを聖とせよ。……\n12 あなたの父と母を敬え。……\n13 あなたは殺してはならない。\n14 あなたは姦淫してはならない。\n15 あなたは盗んではならない。\n16 あなたは隣人について，偽証してはならない。\n17 あなたは隣人の家をむさぼってはならない。……",
+        clozeWords: ["神", "刻んだ像", "安息日", "父と母", "殺して", "姦淫", "盗んで", "偽証", "むさぼって"],
+        question: "十戒は私たちの自由を制限するものではなく、真の自由と幸福へ導く安全柵のようなものです。十戒の中で今特に意識して守りたい戒めはどれですか？",
+        trivia: "十戒の最初の4つは「神を愛すること」、残りの6つは「隣人を愛すること」に焦点を当てており、救い主が教えられた二つの大いなる戒めと完全に一致しています。"
+      },
+      {
+        id: 9,
+        reference: "ヨシュア 24：15",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/josh/24.15?lang=jpn#p15",
+        text: "もし主に仕えることがあなたがたの気にいらないならば，あなたがたの先祖が川向こうで仕えた神々でも，またはあなたがたが今住んでいる地のアモリびとの神々でも，あなたがたが仕える者をきょう選びなさい。ただし，わたしとわたしの家とは主に仕えます」。",
+        clozeWords: ["きょう選びなさい", "わたしとわたしの家", "主に仕えます"],
+        question: "世の中の価値観が変化する中で、「今日」主に仕えることを選ぶために、あなたはどのような決意をしていますか？",
+        trivia: "この言葉は、ヨシュアが長い生涯の終わりにイスラエルの民をシェケムに集め、選択の自由を行使して主への忠誠を新たにするよう招いた歴史的な演説のハイライトです。"
+      },
+      {
+        id: 10,
+        reference: "サムエル上 16：7",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/1-sam/16.7?lang=jpn#p7",
+        text: "しかし主はサムエルに言われた，「その容貌と身のたけを見てはならない。わたしはすでにその人を捨てた。主の見る所は人とは異なる。人は外貌を見るが，主は心を見る」。",
+        clozeWords: ["容貌", "人とは異なる", "外貌", "心を見る"],
+        question: "人の外見や肩書きではなく「心を見る」主の視点を身につけることで、自分自身や周りの人々への見方はどのように優しく変わりますか？",
+        trivia: "預言者サムエルが新しい王を選ぶためにエッサイの息子たちを見たとき、長男エリアブの立派な外見に目を奪われましたが、主は羊飼いの末っ子ダビデの忠実な心をご覧になりました。"
+      },
+      {
+        id: 11,
+        reference: "詩篇 24：3－4",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/ps/24.3-4?lang=jpn#p3",
+        text: "3 だれが主の山に登りうるか。だれがその聖所に立ちうるか。\n4 手が清く，心のいさぎよい者，そのたましいがむなしい事に望みをかけず，偽って誓わない者こそ，その人である。",
+        clozeWords: ["主の山", "聖所", "手が清く", "心のいさぎよい"],
+        question: "神殿（「主の山」）にふさわしく参入するために、「手が清く、心のいさぎよい者」となるには日々の生活で何が大切でしょうか？",
+        trivia: "「手が清い」ことは外側の行いの純潔さを、「心が潔い」ことは内側の動機や思いの純粋さを表しており、神殿推薦状の面接の原則とも深く結びついています。"
+      },
+      {
+        id: 12,
+        reference: "詩篇 119：105",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/ps/119.105?lang=jpn#p105",
+        text: "あなたのみ言葉はわが足のともしび，わが道の光です。",
+        clozeWords: ["み言葉", "足のともしび", "道の光"],
+        question: "先が見えず不安なとき、聖文や預言者の言葉があなたの「足のともしび」となって次の一歩を照らしてくれた経験はありますか？",
+        trivia: "古代の小さなオイルランプは、何キロも先ではなく、歩く人の「すぐ足元」を照らしました。主の言葉も、一歩ずつ信仰をもって進むときに必要な光を絶えず与えてくれます。"
+      },
+      {
+        id: 13,
+        reference: "詩篇 127：3",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/ps/127.3?lang=jpn#p3",
+        text: "見よ，子供たちは神から賜わった嗣業であり，胎の実は報いの賜物である。",
+        clozeWords: ["子供たち", "嗣業", "報いの賜物"],
+        question: "家庭において子供たちを「神からの大切な預かりもの（嗣業）」として愛し育むことは、神の計画においてどのような意味がありますか？",
+        trivia: "「家族—世界への宣言」でも、子供たちには結婚の絆の中で生まれ、愛と義をもって育てられる神聖な権利があることが強調されています。"
+      },
+      {
+        id: 14,
+        reference: "箴言 3：5－6",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/prov/3.5-6?lang=jpn#p5",
+        text: "5 心をつくして主に信頼せよ，自分の知識にたよってはならない。\n6 すべての道で主を認めよ，そうすれば，主はあなたの道をまっすぐにされる。",
+        clozeWords: ["心をつくして", "信頼せよ", "自分の知識", "道をまっすぐに"],
+        question: "自分の理解だけでは答えが見つからない問題に直面したとき、どのようにして「心をつくして主に信頼」することができますか？",
+        trivia: "トーマス・S・モンソン大管長をはじめ、多くの現代の預言者たちが人生の指針として愛し、頻繁に引用してきた聖句の一つです。"
+      },
+      {
+        id: 15,
+        reference: "イザヤ 1：18",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/isa/1.18?lang=jpn#p18",
+        text: "主は言われる，「さあ，われわれは互に論じよう。たといあなたがたの罪は緋のようであっても，雪のように白くなるのだ。紅のように赤くても，羊の毛のようになるのだ。",
+        clozeWords: ["互に論じよう", "緋", "雪のように白く", "羊の毛"],
+        question: "イエス・キリストの贖いを通して私たちの罪が「雪のように白くなる」という約束は、悔い改めに対してどのような希望を与えてくれますか？",
+        trivia: "古代の緋色の染料は布の繊維の奥まで深く染み込み、当時の技術では決して洗い落とせませんでした。それをも白くできるのは、救い主の無限の贖いの力だけです。"
+      },
+      {
+        id: 16,
+        reference: "イザヤ 5：20",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/isa/5.20?lang=jpn#p20",
+        text: "わざわいなるかな，彼らは悪を善と呼び，善を悪と呼び，暗きを光とし，光を暗きとし，苦きを甘しとし，甘きを苦しとする。",
+        clozeWords: ["悪を善と呼び", "善を悪と呼び", "暗きを光", "光を暗き"],
+        question: "善と悪の基準が曖昧になりやすい現代社会において、何が真実で善いことかを正確に見分けるための「羅針盤」は何でしょうか？",
+        trivia: "イザヤは紀元前8世紀にこの警告を発しましたが、現代の使徒たちも、世の流行や意見ではなく「神の真理の基準」にしっかりと立つよう繰り返し教えています。"
+      },
+      {
+        id: 17,
+        reference: "イザヤ 29：13－14",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/isa/29.13-14?lang=jpn#p13",
+        text: "13 主は言われた，「この民は口をもってわたしに近づき，くちびるをもってわたしを敬うけれども，その心はわたしから遠く離れ，彼らがわたしをかしこみ恐れるのは，ただ人間のいましめを教え込まれたためである。\n14 それゆえ，見よ，わたしは再びこの民に驚くべき業を行う。すなわち驚くべき不思議な業を行う。……",
+        clozeWords: ["口をもって", "心はわたしから遠く", "人間のいましめ", "驚くべき不思議な業"],
+        question: "形式的な礼拝ではなく「心から」主に近づくために、日々の祈りや聖餐の時間にどのような意識を持ちたいですか？",
+        trivia: "14節の「驚くべき不思議な業」は、ジョセフ・スミスを通じた福音の回復とモルモン書の出現を指す預言として成就しました。"
+      },
+      {
+        id: 18,
+        reference: "イザヤ 53：3－5",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/isa/53.3-5?lang=jpn#p3",
+        text: "3 彼は侮られて人に捨てられ，悲しみの人で，病を知っていた。また顔をおおって忌みきらわれる者のように，彼は侮られ，われわれも彼を尊ばなかった。\n4 まことに彼はわれわれの病を負い，われわれの悲しみをになった。……\n5 しかし彼はわれわれのとがのために傷つけられ，われわれの不義のために砕かれたのだ。彼はみずから懲らしめをうけて，われわれに平安を与え，その打たれた傷によって，われわれはいやされたのだ。",
+        clozeWords: ["悲しみの人", "病を負い", "悲しみをになった", "平安を与え", "いやされた"],
+        question: "救い主があなたの罪だけでなく「病や悲しみ」までも負ってくださったと知ることで、苦しみの中でどのように慰めを感じられますか？",
+        trivia: "イザヤ書53章は、イエス・キリストの誕生の約700年前に書かれたにもかかわらず、ゲツセマネと十字架における贖いの苦しみを驚くほど詳細に描写しています。"
+      },
+      {
+        id: 19,
+        reference: "イザヤ 58：6－7",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/isa/58.6-7?lang=jpn#p6",
+        text: "6 わたしが選ぶところの断食は，悪のなわをほどき，くびきのひもを解き，しえたげられる者を放ち去らせ，すべてのくびきを折るなどの事ではないか。\n7 また飢えた者に，あなたのパンを分け与え，さすらえる貧しい者を，あなたの家に入れ，裸の者を見て，これに着せ，自分の骨肉に身を隠さないなどの事ではないか。",
+        clozeWords: ["断食", "悪のなわをほどき", "パンを分け与え", "貧しい者"],
+        question: "断食を単なる「食事を抜くこと」ではなく、霊的な力を得て困っている人を助ける「愛の行い」にするにはどうすればよいでしょうか？",
+        trivia: "主の教会では月に一度、2食分の食事を控えて祈り、その食事代以上の金額を「断食献金」として捧げることで、世界中の貧しい人々を直接助けています。"
+      },
+      {
+        id: 20,
+        reference: "イザヤ 58：13－14",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/isa/58.13-14?lang=jpn#p13",
+        text: "13 もし安息日にあなたの足をとどめ，わが聖日にあなたの楽しみをなさず，安息日を喜びの日と呼び，主の聖日を尊ぶべき日と呼び，これを尊んで，おのれの道を行わず，おのれの楽しみを求めず，むなしい言葉を語らないならば，\n14 その時あなたは主によって喜びを得，わたしはあなたに地の高い所を乗り通らせ，あなたの父ヤコブの嗣業をもって，あなたを養う」。これは主の口から語られたものである。",
+        clozeWords: ["安息日", "喜びの日", "主の聖日", "主によって喜びを得"],
+        question: "安息日を「やってはいけないことリスト」の日ではなく、主とつながる「喜びの日」にするために、どんな過ごし方をしたいですか？",
+        trivia: "ラッセル・M・ネルソン大管長は、この聖句を引用しながら「安息日を喜びの日とする」ことが神への愛と信仰を表す強力なサインであると教えています。"
+      },
+      {
+        id: 21,
+        reference: "エレミヤ 1：4－5",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/jer/1.4-5?lang=jpn#p4",
+        text: "4 さて主の言葉がわたしに臨んで言った，\n5 「わたしはあなたをまだ母の胎に造らないさきに，あなたを知り，あなたがまだ生れないさきに，あなたを聖別し，あなたを立てて万国の預言者とした」。",
+        clozeWords: ["母の胎", "あなたを知り", "聖別", "預言者"],
+        question: "エレミヤは自分が「まだ若くて話し方を知らない」と不安を感じましたが、主の約束によって力づけられました。あなたも神の召しや責任に不安を感じるとき、この聖句から何を学べますか？",
+        trivia: "この聖句は、私たちがこの地上に生まれる前に天の御父のもとで霊として存在し、御父が私たち一人一人を個人として深く知っておられたことを証する重要な聖句です。"
+      },
+      {
+        id: 22,
+        reference: "エゼキエル 37：15－17",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/ezek/37.15-17?lang=jpn#p15",
+        text: "15 主の言葉がわたしに臨んで言った，\n16 「人の子よ，あなたは一本の木を取り，その上に『ユダと，これに伴うイスラエルの人々のために』と書きしるしなさい。また一本の木を取り，その上に『エフライムの木，すなわちヨセフと，これに伴うイスラエルのすべての家のために』と書きしるしなさい。\n17 そしてそれらを互につなぎ合せて，一つの木とし，あなたの手の中で一つとなるようにしなさい。",
+        clozeWords: ["ユダ", "ヨセフ", "つなぎ合せ", "一つの木"],
+        question: "聖書（「ユダの木」）とモルモン書（「ヨセフの木」）の両方をあわせて学ぶことで、イエス・キリストについての理解や証はどのように深まりますか？",
+        trivia: "古代、書物は木の棒に巻き付けて保管されていました。「ユダの木」は聖書、「ヨセフの木」はモルモン書を指し、両者が手の中で一つになってキリストを証することを預言しています。"
+      },
+      {
+        id: 23,
+        reference: "アモス 3：7",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/amos/3.7?lang=jpn#p7",
+        text: "まことに主なる神はそのしもべである預言者にその隠れた事を示さないでは，何事をもなされない。",
+        clozeWords: ["しもべ", "預言者", "隠れた事"],
+        question: "生ける預言者が地上に召されていることは、天の御父が私たちを愛し、導いてくださっているどのような証拠と言えますか？",
+        trivia: "神が地上にご自身の業を行われるときは、アダム、ノア、モーセ、そして現代の預言者に至るまで、常に「預言者を通して啓示を与える」という一貫したパターンを用いられます。"
+      },
+      {
+        id: 24,
+        reference: "マラキ 3：8－10",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/mal/3.8-10?lang=jpn#p8",
+        text: "8 人は神の物を盗むだろうか。しかし，あなたがたはわたしの物を盗んでいる。あなたがたはまた『どうしてわれわれはあなたの物を盗んでいるのか』と言う。それは十分の一と捧げ物とにおいてである。\n9 あなたがたはのろいをもってのろわれる。あなたがた国民はみな，わたしの物を盗んでいるからである。\n10 万軍の主は言われる，わたしの宮に食物のあるように，十分の一全部を倉に携えてきなさい。これをもってわたしを試み，わたしが天の窓を開いて，あふるる恵みを，あなたがたに注ぐか否かを見なさい。",
+        clozeWords: ["十分の一", "倉に携えてきなさい", "天の窓を開いて", "あふるる恵み"],
+        question: "什分の一の律法を忠実に守るとき、物質的な面だけでなく、どのような霊的な「天の窓からの恵み」が注がれると感じますか？",
+        trivia: "聖文の中で、主御自身が「これをもってわたしを試みなさい」と祝福の約束を保証しておられるのは、この什分の一の律法だけです。"
+      },
+      {
+        id: 25,
+        reference: "マラキ 4：5－6",
+        url: "https://www.churchofjesuschrist.org/study/scriptures/ot/mal/4.5-6?lang=jpn#p5",
+        text: "5 見よ，主の大いなる恐るべき日が来る前に，わたしは預言者エリヤをあなたがたにつかわす。\n6 彼は父の心をその子供たちに向けさせ，子供たちの心をその父に向けさせる。これはわたしが来て，のろいをもってこの国を撃つことのないようにするためである。",
+        clozeWords: ["預言者エリヤ", "父の心", "子供たちの心", "向けさせる"],
+        question: "家族歴史の探求や神殿の儀式に携わることで、あなたの心が先祖や家族へと向けられたと感じた経験はありますか？",
+        trivia: "この預言は1836年4月3日、カートランド神殿において預言者エリヤがジョセフ・スミスとオリバー・カウドリに現れ、家族を永遠に結び固める神権の鍵を授けたことで成就しました。"
+      }
+    ];
+
+    const STORAGE_KEYS = {
+      MEMORIZED: 'ot_mastery_memorized_v2',
+      MEMOS: 'ot_mastery_memos_v2',
+      THEME: 'ot_mastery_theme_v2'
+    };
+
+    let memorizedIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.MEMORIZED) || '[]'));
+    let memos = JSON.parse(localStorage.getItem(STORAGE_KEYS.MEMOS) || '{}');
+    let currentScriptureIndex = 0;
+    let isClozeMode = false;
+    let filterUnmemorizedOnly = false;
+    let currentQuizTarget = null;
+    let quizAnswered = false;
+
+    const gridEl = document.getElementById('scripture-grid');
+    const progressTextEl = document.getElementById('progress-text');
+    const progressBarEl = document.getElementById('progress-bar');
+    const rankBadgeEl = document.getElementById('rank-badge');
+    const rankLabelEl = document.getElementById('rank-label');
+
+    const modalEl = document.getElementById('scripture-modal');
+    const modalNumberEl = document.getElementById('modal-number');
+    const modalRefEl = document.getElementById('modal-reference');
+    const modalLinkEl = document.getElementById('modal-official-link');
+    const modalTextEl = document.getElementById('modal-scripture-text');
+    const clozeHintEl = document.getElementById('cloze-hint');
+    const modalQuestionEl = document.getElementById('modal-question');
+    const modalTriviaEl = document.getElementById('modal-trivia');
+    const modalMemoEl = document.getElementById('modal-memo');
+    const memoStatusEl = document.getElementById('memo-status');
+    const btnToggleMemorized = document.getElementById('btn-toggle-memorized');
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+    });
+
+    function getRankInfo(count) {
+      if (count === 0) return { icon: '🌱', label: '探究者' };
+      if (count < 6) return { icon: '📖', label: '学び手' };
+      if (count < 15) return { icon: '🕯️', label: '信仰の歩み' };
+      if (count < 25) return { icon: '🛡️', label: '聖文の守護者' };
+      return { icon: '👑', label: '旧約聖書マスター' };
+    }
+
+    function updateProgressUI() {
+      const count = memorizedIds.size;
+      const total = SCRIPTURES.length;
+      const percent = Math.round((count / total) * 100);
+
+      progressTextEl.textContent = `${count} / ${total} 暗記完了`;
+      progressBarEl.style.width = `${percent}%`;
+
+      const rank = getRankInfo(count);
+      rankBadgeEl.querySelector('span:first-child').textContent = rank.icon;
+      rankLabelEl.textContent = rank.label;
+    }
+
+    function renderGrid() {
+      gridEl.innerHTML = '';
+      const items = filterUnmemorizedOnly
+        ? SCRIPTURES.filter(s => !memorizedIds.has(s.id))
+        : SCRIPTURES;
+
+      if (items.length === 0) {
+        gridEl.innerHTML = `
+          <div class="col-span-full py-16 text-center space-y-3">
+            <div class="text-4xl">🎉</div>
+            <p class="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100">
+              すべての聖句を暗記完了しました！
+            </p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+              素晴らしい達成です。上のボタンから全表示に戻して復習できます。
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach((scripture) => {
+        const isMemorized = memorizedIds.has(scripture.id);
+        const hasMemo = Boolean(memos[scripture.id] && memos[scripture.id].trim().length > 0);
+        const numStr = String(scripture.id).padStart(2, '0');
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = [
+          'tile-card group relative flex flex-col justify-between p-4 sm:p-5 rounded-2xl text-left border focus:outline-none focus:ring-2 focus:ring-amber-500/60 min-h-[106px] sm:min-h-[120px]',
+          isMemorized
+            ? 'bg-gradient-to-br from-amber-50 to-amber-100/75 dark:from-amber-950/45 dark:to-slate-900 border-amber-400/80 dark:border-amber-500/60 memorized-glow-light dark:memorized-glow-dark'
+            : 'bg-white dark:bg-slate-900/90 border-slate-200/90 dark:border-slate-800 hover:border-amber-400/60 dark:hover:border-amber-500/50 shadow-sm'
+        ].join(' ');
+
+        button.innerHTML = `
+          <div class="w-full flex items-center justify-between gap-2">
+            <span class="text-xs font-bold tracking-wider ${
+              isMemorized
+                ? 'text-amber-600 dark:text-amber-400'
+                : 'text-slate-400 dark:text-slate-500 group-hover:text-amber-500 transition-colors'
+            }">
+              ${numStr}
+            </span>
+            <div class="flex items-center gap-1.5">
+              ${hasMemo ? `<span class="w-2 h-2 rounded-full bg-indigo-500" title="メモあり"></span>` : ''}
+              ${
+                isMemorized
+                  ? `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white shadow-sm">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                      </svg>
+                    </span>`
+                  : `<span class="w-5 h-5 rounded-full border border-slate-300 dark:border-slate-700 group-hover:border-amber-400/70 transition-colors"></span>`
+              }
+            </div>
+          </div>
+
+          <div class="mt-3 w-full">
+            <p class="font-bold text-slate-900 dark:text-white leading-snug tracking-tight"
+               style="font-size: clamp(0.88rem, 2.2vw, 1.08rem);">
+              ${scripture.reference}
+            </p>
+          </div>
+        `;
+
+        button.addEventListener('click', () => openScriptureModal(scripture.id));
+        gridEl.appendChild(button);
+      });
+    }
+
+    function buildClozeHTML(text, clozeWords) {
+      let escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      clozeWords.forEach((word) => {
+        const safeWord = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(safeWord, 'g');
+        escaped = escaped.replace(
+          regex,
+          `<span class="cloze-blank bg-amber-500/15 text-transparent hover:bg-amber-500/25 border-amber-500/70 font-bold" onclick="revealClozeWord(this)">${word}</span>`
+        );
+      });
+
+      return escaped.replace(/\n/g, '<br>');
+    }
+
+    window.revealClozeWord = function (el) {
+      const isHidden = el.classList.contains('text-transparent');
+      if (isHidden) {
+        el.classList.remove('text-transparent', 'bg-amber-500/15');
+        el.classList.add('text-amber-700', 'dark:text-amber-300', 'bg-amber-500/20');
+      } else {
+        el.classList.add('text-transparent', 'bg-amber-500/15');
+        el.classList.remove('text-amber-700', 'dark:text-amber-300', 'bg-amber-500/20');
+      }
+    };
+
+    function renderModalScriptureText(scripture) {
+      const btnFull = document.getElementById('mode-full');
+      const btnCloze = document.getElementById('mode-cloze');
+
+      if (isClozeMode) {
+        btnCloze.className = 'px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all';
+        btnFull.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+        modalTextEl.innerHTML = buildClozeHTML(scripture.text, scripture.clozeWords);
+        clozeHintEl.classList.remove('hidden');
+      } else {
+        btnFull.className = 'px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all';
+        btnCloze.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+        modalTextEl.innerHTML = scripture.text.replace(/\n/g, '<br>');
+        clozeHintEl.classList.add('hidden');
+      }
+    }
+
+    function updateModalMemorizedButton(scriptureId) {
+      const isMemorized = memorizedIds.has(scriptureId);
+      if (isMemorized) {
+        btnToggleMemorized.className =
+          'flex-1 max-w-xs inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-sm';
+        btnToggleMemorized.innerHTML = `
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          </svg>
+          <span>暗記済み ✓</span>
+        `;
+      } else {
+        btnToggleMemorized.className =
+          'flex-1 max-w-xs inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white transition-all shadow-sm';
+        btnToggleMemorized.innerHTML = `
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>暗記できたらチェック</span>
+        `;
+      }
+    }
+
+    function openScriptureModal(scriptureId) {
+      const idx = SCRIPTURES.findIndex(s => s.id === scriptureId);
+      if (idx === -1) return;
+      currentScriptureIndex = idx;
+      const scripture = SCRIPTURES[idx];
+
+      modalNumberEl.textContent = String(scripture.id).padStart(2, '0');
+      modalRefEl.textContent = scripture.reference;
+      modalLinkEl.href = scripture.url;
+      modalQuestionEl.textContent = scripture.question;
+      modalTriviaEl.textContent = scripture.trivia;
+      modalMemoEl.value = memos[scripture.id] || '';
+      memoStatusEl.style.opacity = '0';
+
+      renderModalScriptureText(scripture);
+      updateModalMemorizedButton(scripture.id);
+
+      modalEl.classList.remove('hidden');
+      modalEl.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeScriptureModal() {
+      modalEl.classList.add('hidden');
+      modalEl.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    btnToggleMemorized.addEventListener('click', () => {
+      const scripture = SCRIPTURES[currentScriptureIndex];
+      if (memorizedIds.has(scripture.id)) {
+        memorizedIds.delete(scripture.id);
+      } else {
+        memorizedIds.add(scripture.id);
+        launchConfetti();
+      }
+      localStorage.setItem(STORAGE_KEYS.MEMORIZED, JSON.stringify([...memorizedIds]));
+      updateModalMemorizedButton(scripture.id);
+      updateProgressUI();
+      renderGrid();
+    });
+
+    document.getElementById('mode-full').addEventListener('click', () => {
+      isClozeMode = false;
+      renderModalScriptureText(SCRIPTURES[currentScriptureIndex]);
+    });
+
+    document.getElementById('mode-cloze').addEventListener('click', () => {
+      isClozeMode = true;
+      renderModalScriptureText(SCRIPTURES[currentScriptureIndex]);
+    });
+
+    let memoSaveTimer = null;
+    modalMemoEl.addEventListener('input', () => {
+      const scripture = SCRIPTURES[currentScriptureIndex];
+      memos[scripture.id] = modalMemoEl.value;
+      localStorage.setItem(STORAGE_KEYS.MEMOS, JSON.stringify(memos));
+
+      clearTimeout(memoSaveTimer);
+      memoStatusEl.style.opacity = '1';
+      memoSaveTimer = setTimeout(() => {
+        memoStatusEl.style.opacity = '0';
+        renderGrid();
+      }, 1200);
+    });
+
+    document.getElementById('btn-prev-scripture').addEventListener('click', () => {
+      const prevIdx = (currentScriptureIndex - 1 + SCRIPTURES.length) % SCRIPTURES.length;
+      openScriptureModal(SCRIPTURES[prevIdx].id);
+    });
+
+    document.getElementById('btn-next-scripture').addEventListener('click', () => {
+      const nextIdx = (currentScriptureIndex + 1) % SCRIPTURES.length;
+      openScriptureModal(SCRIPTURES[nextIdx].id);
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', closeScriptureModal);
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeScriptureModal();
+    });
+
+    const btnFilter = document.getElementById('btn-filter-unmemorized');
+    btnFilter.addEventListener('click', () => {
+      filterUnmemorizedOnly = !filterUnmemorizedOnly;
+      if (filterUnmemorizedOnly) {
+        btnFilter.classList.add('bg-amber-500/20', 'text-amber-700', 'dark:text-amber-300', 'border-amber-500/40');
+        btnFilter.textContent = 'すべて表示';
+      } else {
+        btnFilter.classList.remove('bg-amber-500/20', 'text-amber-700', 'dark:text-amber-300', 'border-amber-500/40');
+        btnFilter.textContent = '未暗記のみ';
+      }
+      renderGrid();
+    });
+
+    const resetModalEl = document.getElementById('reset-modal');
+    document.getElementById('btn-open-reset').addEventListener('click', () => {
+      document.getElementById('reset-clear-memos').checked = false;
+      resetModalEl.classList.remove('hidden');
+      resetModalEl.classList.add('flex');
+    });
+
+    document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+      resetModalEl.classList.add('hidden');
+      resetModalEl.classList.remove('flex');
+    });
+
+    document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+      memorizedIds.clear();
+      localStorage.setItem(STORAGE_KEYS.MEMORIZED, JSON.stringify([]));
+
+      if (document.getElementById('reset-clear-memos').checked) {
+        memos = {};
+        localStorage.setItem(STORAGE_KEYS.MEMOS, JSON.stringify({}));
+      }
+
+      updateProgressUI();
+      renderGrid();
+      resetModalEl.classList.add('hidden');
+      resetModalEl.classList.remove('flex');
+    });
+
+    const quizModalEl = document.getElementById('quiz-modal');
+    const quizQuestionTextEl = document.getElementById('quiz-question-text');
+    const quizOptionsEl = document.getElementById('quiz-options');
+    const quizFeedbackEl = document.getElementById('quiz-feedback');
+
+    function startNewQuiz() {
+      quizAnswered = false;
+      quizFeedbackEl.classList.add('hidden');
+
+      const unmemorizedPool = SCRIPTURES.filter(s => !memorizedIds.has(s.id));
+      const pool = unmemorizedPool.length > 0 ? unmemorizedPool : SCRIPTURES;
+      currentQuizTarget = pool[Math.floor(Math.random() * pool.length)];
+
+      const distractors = SCRIPTURES
+        .filter(s => s.id !== currentQuizTarget.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+      const choices = [currentQuizTarget, ...distractors].sort(() => Math.random() - 0.5);
+
+      quizQuestionTextEl.innerHTML = currentQuizTarget.text.replace(/\n/g, '<br>');
+      quizOptionsEl.innerHTML = '';
+
+      choices.forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'p-3 rounded-xl text-sm font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-amber-500 text-slate-800 dark:text-slate-100 transition-all text-center';
+        btn.textContent = choice.reference;
+        btn.addEventListener('click', () => handleQuizAnswer(choice, btn));
+        quizOptionsEl.appendChild(btn);
+      });
+
+      quizModalEl.classList.remove('hidden');
+      quizModalEl.classList.add('flex');
+    }
+
+    function handleQuizAnswer(selected, clickedBtn) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const isCorrect = selected.id === currentQuizTarget.id;
+      const buttons = quizOptionsEl.querySelectorAll('button');
+
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        if (btn.textContent === currentQuizTarget.reference) {
+          btn.classList.remove('border-slate-200', 'dark:border-slate-700');
+          btn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-emerald-700', 'dark:text-emerald-300');
+        }
+      });
+
+      if (isCorrect) {
+        launchConfetti();
+        quizFeedbackEl.className = 'p-3.5 rounded-xl text-sm font-medium natural-prose bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30';
+        quizFeedbackEl.textContent = `正解です！「${currentQuizTarget.reference}」の聖句です。`;
+      } else {
+        clickedBtn.classList.add('bg-rose-500/20', 'border-rose-500', 'text-rose-700', 'dark:text-rose-300');
+        quizFeedbackEl.className = 'p-3.5 rounded-xl text-sm font-medium natural-prose bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30';
+        quizFeedbackEl.textContent = `惜しい！正解は「${currentQuizTarget.reference}」でした。`;
+      }
+      quizFeedbackEl.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-random-quiz').addEventListener('click', startNewQuiz);
+    document.getElementById('btn-next-quiz').addEventListener('click', startNewQuiz);
+    document.getElementById('btn-close-quiz').addEventListener('click', () => {
+      quizModalEl.classList.add('hidden');
+      quizModalEl.classList.remove('flex');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeScriptureModal();
+        quizModalEl.classList.add('hidden');
+        quizModalEl.classList.remove('flex');
+        resetModalEl.classList.add('hidden');
+        resetModalEl.classList.remove('flex');
+      }
+    });
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#f59e0b', '#fbbf24', '#10b981', '#6366f1', '#ec4899'];
+      const particles = Array.from({ length: 65 }, () => ({
+        x: canvas.width * 0.5 + (Math.random() - 0.5) * 180,
+        y: canvas.height * 0.55,
+        vx: (Math.random() - 0.5) * 12,
+        vy: -Math.random() * 11 - 4,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 10
+      }));
+
+      let frame = 0;
+      function animate() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.rotation += p.vRot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+
+        if (frame < 75) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    initTheme();
+    updateProgressUI();
+    renderGrid();
+  </script>
+</body>
+</html>
